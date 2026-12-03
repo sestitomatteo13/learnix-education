@@ -4,9 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>LEARNIX – Impara senza limiti</title>
-
 <meta name="description" content="LEARNIX: la piattaforma educativa intelligente con LUMI.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -57,6 +55,15 @@ nav a {
     border: none;
     cursor: pointer;
     font-size: 15px;
+}
+
+.button:hover {
+    background: #1055bd;
+}
+
+.button:disabled {
+    opacity: .6;
+    cursor: wait;
 }
 
 .hero {
@@ -127,7 +134,7 @@ section h2 {
 }
 
 .auth-box {
-    max-width: 430px;
+    max-width: 480px;
     margin: 30px auto 0;
     padding: 35px;
     background: white;
@@ -146,8 +153,11 @@ section h2 {
 }
 
 .auth-box button {
-    width: 100%;
     margin-top: 12px;
+}
+
+#auth-form .button {
+    width: 100%;
 }
 
 .auth-box p {
@@ -165,16 +175,40 @@ section h2 {
     color: #1769e0;
     cursor: pointer;
     font-weight: bold;
-    width: auto;
 }
 
 #message {
     margin-top: 15px;
     font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
 #user-area {
     display: none;
+}
+
+.role-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.role-button {
+    width: 100%;
+    padding: 20px;
+    font-size: 17px;
+}
+
+.dashboard {
+    margin-top: 25px;
+    padding: 25px;
+    background: #f1f7ff;
+    border-radius: 12px;
+}
+
+.dashboard p {
+    margin-top: 12px;
 }
 
 footer {
@@ -209,7 +243,6 @@ footer {
 
 <header>
     <div class="logo">LEARNIX</div>
-
     <nav>
         <a href="#chi-siamo">Chi siamo</a>
         <a href="#lumi">LUMI</a>
@@ -220,13 +253,11 @@ footer {
 
 <div class="hero">
     <h1>Impara senza <span>limiti.</span></h1>
-
     <p>
         Scopri un nuovo modo di studiare.
         Con LEARNIX e il supporto di LUMI,
         l'apprendimento diventa più semplice e accessibile.
     </p>
-
     <a href="#account" class="button">Inizia ora</a>
 </div>
 
@@ -235,7 +266,6 @@ footer {
     <p>La tecnologia al servizio dell'istruzione.</p>
 
     <div class="cards">
-
         <div class="card">
             <h3>Per gli studenti</h3>
             <p>Spiegazioni, esercizi, quiz e verifiche per imparare con maggiore consapevolezza.</p>
@@ -250,7 +280,6 @@ footer {
             <h3>Intelligenza artificiale</h3>
             <p>Un nuovo modo di esplorare gli argomenti e approfondire le conoscenze.</p>
         </div>
-
     </div>
 </section>
 
@@ -267,62 +296,66 @@ footer {
 </section>
 
 <section id="account">
-
     <h2>Entra in LEARNIX</h2>
     <p>Accedi oppure crea gratuitamente il tuo account.</p>
 
     <div class="auth-box" id="auth-box">
-
         <h3 id="form-title">Accedi</h3>
 
         <form id="auth-form">
-
-            <input
-                type="email"
-                id="email"
+            <input type="email" id="email"
                 placeholder="Indirizzo email"
-                autocomplete="email"
-                required
-            >
+                autocomplete="email" required>
 
-            <input
-                type="password"
-                id="password"
+            <input type="password" id="password"
                 placeholder="Password"
                 autocomplete="current-password"
-                minlength="8"
-                required
-            >
+                minlength="8" required>
 
             <button type="submit" class="button" id="submit-button">
                 Accedi
             </button>
-
         </form>
 
         <div class="auth-switch">
             <p id="switch-text">Non hai un account?</p>
-            <button type="button" id="switch-button">
-                Registrati
-            </button>
+            <button type="button" id="switch-button">Registrati</button>
         </div>
 
         <p id="message" role="status" aria-live="polite"></p>
-
     </div>
 
     <div class="auth-box" id="user-area">
-
-        <h3>Benvenuto in LEARNIX!</h3>
-
+        <h2>Benvenuto in LEARNIX!</h2>
         <p id="user-email"></p>
+
+        <div id="role-selection">
+            <h3 style="margin-top:25px;">Come vuoi accedere?</h3>
+
+            <div class="role-options">
+                <button class="button role-button" id="student-button">
+                    📚 Sono uno studente
+                </button>
+
+                <button class="button role-button" id="teacher-button">
+                    👨‍🏫 Sono un professore
+                </button>
+            </div>
+        </div>
+
+        <div class="dashboard" id="dashboard" style="display:none;">
+            <h3 id="dashboard-title"></h3>
+            <p id="dashboard-description"></p>
+
+            <button class="button" id="change-role-button">
+                Cambia ruolo
+            </button>
+        </div>
 
         <button class="button" id="logout-button">
             Esci dall'account
         </button>
-
     </div>
-
 </section>
 
 <footer>
@@ -330,53 +363,48 @@ footer {
 </footer>
 
 <script>
+// CONFIGURAZIONE SUPABASE
+
 const SUPABASE_URL = "https://husvnazzhyrzjfmrfely.supabase.co";
 const SUPABASE_KEY = " sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
 
-const message = document.getElementById("message");
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// ELEMENTI
+
+const authBox = document.getElementById("auth-box");
+const userArea = document.getElementById("user-area");
 const authForm = document.getElementById("auth-form");
+
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
+
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-button");
 const switchText = document.getElementById("switch-text");
 const switchButton = document.getElementById("switch-button");
-const authBox = document.getElementById("auth-box");
-const userArea = document.getElementById("user-area");
+const message = document.getElementById("message");
+
 const userEmail = document.getElementById("user-email");
+
+const roleSelection = document.getElementById("role-selection");
+const dashboard = document.getElementById("dashboard");
+const dashboardTitle = document.getElementById("dashboard-title");
+const dashboardDescription = document.getElementById("dashboard-description");
+
+const studentButton = document.getElementById("student-button");
+const teacherButton = document.getElementById("teacher-button");
+const changeRoleButton = document.getElementById("change-role-button");
 const logoutButton = document.getElementById("logout-button");
 
 let isRegistering = false;
-let client;
 
 function showMessage(text) {
     message.textContent = text;
-}
-
-function updateUser(session) {
-    if (session) {
-        authBox.style.display = "none";
-        userArea.style.display = "block";
-        userEmail.textContent = session.user.email || "";
-    } else {
-        authBox.style.display = "block";
-        userArea.style.display = "none";
-    }
-}
-
-try {
-    if (!window.supabase) {
-        throw new Error("Impossibile caricare Supabase. Ricarica la pagina.");
-    }
-
-    client = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
-
-} catch (error) {
-    showMessage(error.message);
-    throw error;
 }
 
 // CAMBIO ACCESSO / REGISTRAZIONE
@@ -405,6 +433,80 @@ switchButton.addEventListener("click", () => {
         : "current-password";
 
     showMessage("");
+});
+
+// VISUALIZZAZIONE DASHBOARD
+
+function showDashboard(role) {
+    roleSelection.style.display = "none";
+    dashboard.style.display = "block";
+
+    if (role === "studente") {
+        dashboardTitle.textContent = "Area Studente 📚";
+        dashboardDescription.textContent =
+            "Benvenuto! Qui troverai le tue attività di studio e gli strumenti di LUMI.";
+    } else {
+        dashboardTitle.textContent = "Area Professore 👨‍🏫";
+        dashboardDescription.textContent =
+            "Benvenuto! Qui potrai preparare materiali e attività didattiche.";
+    }
+}
+
+// AGGIORNAMENTO ACCOUNT
+
+function updateUser(session) {
+    if (!session) {
+        authBox.style.display = "block";
+        userArea.style.display = "none";
+        return;
+    }
+
+    authBox.style.display = "none";
+    userArea.style.display = "block";
+
+    userEmail.textContent = session.user.email || "";
+
+    const role = session.user.user_metadata?.role;
+
+    if (role === "studente" || role === "professore") {
+        showDashboard(role);
+    } else {
+        roleSelection.style.display = "block";
+        dashboard.style.display = "none";
+    }
+}
+
+// SALVATAGGIO RUOLO
+
+async function saveRole(role) {
+    showMessage("Salvataggio della scelta...");
+
+    try {
+        const { data, error } = await client.auth.updateUser({
+            data: { role: role }
+        });
+
+        if (error) throw error;
+
+        updateUser(data);
+        showMessage("Ruolo salvato correttamente!");
+
+    } catch (error) {
+        showMessage("Errore: " + error.message);
+    }
+}
+
+studentButton.addEventListener("click", () => {
+    saveRole("studente");
+});
+
+teacherButton.addEventListener("click", () => {
+    saveRole("professore");
+});
+
+changeRoleButton.addEventListener("click", () => {
+    dashboard.style.display = "none";
+    roleSelection.style.display = "block";
 });
 
 // REGISTRAZIONE E ACCESSO
@@ -437,9 +539,7 @@ authForm.addEventListener("submit", async (event) => {
             });
         }
 
-        if (result.error) {
-            throw result.error;
-        }
+        if (result.error) throw result.error;
 
         if (isRegistering && !result.data.session) {
             showMessage(
@@ -456,7 +556,7 @@ authForm.addEventListener("submit", async (event) => {
     }
 });
 
-// CONTROLLO DELLA SESSIONE
+// CONTROLLO SESSIONE
 
 client.auth.onAuthStateChange((event, session) => {
     updateUser(session);
@@ -464,14 +564,14 @@ client.auth.onAuthStateChange((event, session) => {
 
 client.auth.getSession().then(({ data, error }) => {
     if (error) {
-        showMessage("Errore nel controllo dell'account: " + error.message);
+        showMessage("Errore: " + error.message);
         return;
     }
 
     updateUser(data.session);
 });
 
-// USCITA DALL'ACCOUNT
+// USCITA
 
 logoutButton.addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
@@ -483,3 +583,6 @@ logoutButton.addEventListener("click", async () => {
     }
 });
 </script>
+
+</body>
+</html>
