@@ -1,10 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>LEARNIX – Impara senza limiti</title>
-<meta name="description" content="LEARNIX: la piattaforma educativa intelligente con LUMI, il tuo assistente allo studio.">
+
+<meta name="description" content="LEARNIX: la piattaforma educativa intelligente con LUMI.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * {
@@ -15,17 +20,19 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #ffffff;
+    background: white;
     color: #172554;
 }
 
 header {
-    height: 85px;
+    min-height: 85px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 8%;
+    padding: 15px 8%;
     border-bottom: 1px solid #e8eef8;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 .logo {
@@ -37,7 +44,7 @@ header {
 nav a {
     text-decoration: none;
     color: #263b5c;
-    margin-left: 28px;
+    margin-left: 20px;
 }
 
 .button {
@@ -47,11 +54,14 @@ nav a {
     border-radius: 9px;
     text-decoration: none;
     display: inline-block;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
 }
 
 .hero {
     text-align: center;
-    padding: 115px 20px;
+    padding: 110px 20px;
     background: linear-gradient(180deg,#f1f7ff,#ffffff);
 }
 
@@ -112,6 +122,61 @@ section h2 {
     background: #f1f7ff;
 }
 
+#account {
+    background: #f8fbff;
+}
+
+.auth-box {
+    max-width: 430px;
+    margin: 30px auto 0;
+    padding: 35px;
+    background: white;
+    border: 1px solid #e3eaf5;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(23,105,224,0.06);
+}
+
+.auth-box input {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid #d5dfed;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.auth-box button {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.auth-box p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.auth-switch {
+    margin-top: 20px;
+}
+
+.auth-switch button {
+    background: none;
+    border: none;
+    color: #1769e0;
+    cursor: pointer;
+    font-weight: bold;
+    width: auto;
+}
+
+#message {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+#user-area {
+    display: none;
+}
+
 footer {
     background: #102b52;
     color: white;
@@ -121,14 +186,20 @@ footer {
 
 @media(max-width:700px) {
     header {
-        padding: 0 5%;
+        padding: 15px 5%;
     }
+
     nav a {
         margin-left: 8px;
         font-size: 12px;
     }
+
     .hero h1 {
         font-size: 38px;
+    }
+
+    .auth-box {
+        padding: 25px;
     }
 }
 </style>
@@ -138,21 +209,25 @@ footer {
 
 <header>
     <div class="logo">LEARNIX</div>
+
     <nav>
         <a href="#chi-siamo">Chi siamo</a>
         <a href="#lumi">LUMI</a>
         <a href="#servizi">Servizi</a>
+        <a href="#account">Accedi</a>
     </nav>
 </header>
 
 <div class="hero">
     <h1>Impara senza <span>limiti.</span></h1>
+
     <p>
         Scopri un nuovo modo di studiare.
         Con LEARNIX e il supporto di LUMI,
         l'apprendimento diventa più semplice e accessibile.
     </p>
-    <a href="#servizi" class="button">Scopri LEARNIX</a>
+
+    <a href="#account" class="button">Inizia ora</a>
 </div>
 
 <section id="chi-siamo">
@@ -160,6 +235,7 @@ footer {
     <p>La tecnologia al servizio dell'istruzione.</p>
 
     <div class="cards">
+
         <div class="card">
             <h3>Per gli studenti</h3>
             <p>Spiegazioni, esercizi, quiz e verifiche per imparare con maggiore consapevolezza.</p>
@@ -174,6 +250,7 @@ footer {
             <h3>Intelligenza artificiale</h3>
             <p>Un nuovo modo di esplorare gli argomenti e approfondire le conoscenze.</p>
         </div>
+
     </div>
 </section>
 
@@ -189,9 +266,239 @@ footer {
     <p>LEARNIX: studiare, comprendere e crescere.</p>
 </section>
 
+<section id="account">
+
+    <h2>Entra in LEARNIX</h2>
+    <p>Accedi oppure crea gratuitamente il tuo account.</p>
+
+    <div class="auth-box" id="auth-box">
+
+        <h3 id="form-title">Accedi</h3>
+
+        <form id="auth-form">
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Indirizzo email"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Password"
+                autocomplete="current-password"
+                minlength="8"
+                required
+            >
+
+            <button type="submit" class="button" id="submit-button">
+                Accedi
+            </button>
+
+        </form>
+
+        <div class="auth-switch">
+            <p id="switch-text">Non hai un account?</p>
+            <button type="button" id="switch-button">
+                Registrati
+            </button>
+        </div>
+
+        <p id="message" role="status" aria-live="polite"></p>
+
+    </div>
+
+    <div class="auth-box" id="user-area">
+
+        <h3>Benvenuto in LEARNIX!</h3>
+
+        <p id="user-email"></p>
+
+        <button class="button" id="logout-button">
+            Esci dall'account
+        </button>
+
+    </div>
+
+</section>
+
 <footer>
     © 2026 LEARNIX – Tutti i diritti riservati.
 </footer>
+
+<script>
+
+// COLLEGAMENTO SUPABASE
+
+const SUPABASE_URL = "INSERISCI_PROJECT_URL";
+const SUPABASE_KEY = "INSERISCI_PUBLISHABLE_KEY";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// ELEMENTI DELLA PAGINA
+
+const authForm = document.getElementById("auth-form");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+
+const formTitle = document.getElementById("form-title");
+const submitButton = document.getElementById("submit-button");
+const switchText = document.getElementById("switch-text");
+const switchButton = document.getElementById("switch-button");
+
+const message = document.getElementById("message");
+
+const authBox = document.getElementById("auth-box");
+const userArea = document.getElementById("user-area");
+const userEmail = document.getElementById("user-email");
+
+let isRegistering = false;
+
+// CAMBIO TRA ACCESSO E REGISTRAZIONE
+
+switchButton.addEventListener("click", () => {
+
+    isRegistering = !isRegistering;
+
+    formTitle.textContent = isRegistering
+        ? "Crea il tuo account"
+        : "Accedi";
+
+    submitButton.textContent = isRegistering
+        ? "Registrati"
+        : "Accedi";
+
+    switchText.textContent = isRegistering
+        ? "Hai già un account?"
+        : "Non hai un account?";
+
+    switchButton.textContent = isRegistering
+        ? "Accedi"
+        : "Registrati";
+
+    passwordInput.autocomplete = isRegistering
+        ? "new-password"
+        : "current-password";
+
+    message.textContent = "";
+
+});
+
+// REGISTRAZIONE E ACCESSO
+
+authForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    message.textContent = "Attendi...";
+    submitButton.disabled = true;
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    try {
+
+        let result;
+
+        if (isRegistering) {
+
+            result = await client.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    emailRedirectTo: window.location.origin +
+                        window.location.pathname
+                }
+            });
+
+        } else {
+
+            result = await client.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+        }
+
+        if (result.error) {
+            throw result.error;
+        }
+
+        if (isRegistering && !result.data.session) {
+
+            message.textContent =
+                "Registrazione completata! Controlla la tua email per confermare l'account.";
+
+        } else {
+
+            message.textContent = "Accesso effettuato!";
+
+        }
+
+    } catch (error) {
+
+        message.textContent = "Errore: " + error.message;
+
+    } finally {
+
+        submitButton.disabled = false;
+
+    }
+
+});
+
+// MOSTRA L'ACCOUNT
+
+function updateUser(session) {
+
+    if (session) {
+
+        authBox.style.display = "none";
+        userArea.style.display = "block";
+
+        userEmail.textContent = session.user.email;
+
+    } else {
+
+        authBox.style.display = "block";
+        userArea.style.display = "none";
+
+    }
+
+}
+
+// CONTROLLO DELLA SESSIONE
+
+client.auth.onAuthStateChange((event, session) => {
+    updateUser(session);
+});
+
+client.auth.getSession().then(({ data }) => {
+    updateUser(data.session);
+});
+
+// USCITA DALL'ACCOUNT
+
+document.getElementById("logout-button")
+.addEventListener("click", async () => {
+
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+        message.textContent = "Errore durante l'uscita: " + error.message;
+    } else {
+        message.textContent = "Hai effettuato la disconnessione.";
+    }
+
+});
+
+</script>
 
 </body>
 </html>
