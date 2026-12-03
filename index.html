@@ -330,41 +330,58 @@ footer {
 </footer>
 
 <script>
-
-// COLLEGAMENTO SUPABASE
-
 const SUPABASE_URL = "https://husvnazzhyrzjfmrfely.supabase.co";
-const SUPABASE_KEY = "sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
+const SUPABASE_KEY = " sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
 
-
-const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-// ELEMENTI DELLA PAGINA
-
+const message = document.getElementById("message");
 const authForm = document.getElementById("auth-form");
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
-
 const formTitle = document.getElementById("form-title");
 const submitButton = document.getElementById("submit-button");
 const switchText = document.getElementById("switch-text");
 const switchButton = document.getElementById("switch-button");
-
-const message = document.getElementById("message");
-
 const authBox = document.getElementById("auth-box");
 const userArea = document.getElementById("user-area");
 const userEmail = document.getElementById("user-email");
+const logoutButton = document.getElementById("logout-button");
 
 let isRegistering = false;
+let client;
 
-// CAMBIO TRA ACCESSO E REGISTRAZIONE
+function showMessage(text) {
+    message.textContent = text;
+}
+
+function updateUser(session) {
+    if (session) {
+        authBox.style.display = "none";
+        userArea.style.display = "block";
+        userEmail.textContent = session.user.email || "";
+    } else {
+        authBox.style.display = "block";
+        userArea.style.display = "none";
+    }
+}
+
+try {
+    if (!window.supabase) {
+        throw new Error("Impossibile caricare Supabase. Ricarica la pagina.");
+    }
+
+    client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+} catch (error) {
+    showMessage(error.message);
+    throw error;
+}
+
+// CAMBIO ACCESSO / REGISTRAZIONE
 
 switchButton.addEventListener("click", () => {
-
     isRegistering = !isRegistering;
 
     formTitle.textContent = isRegistering
@@ -387,44 +404,37 @@ switchButton.addEventListener("click", () => {
         ? "new-password"
         : "current-password";
 
-    message.textContent = "";
-
+    showMessage("");
 });
 
 // REGISTRAZIONE E ACCESSO
 
 authForm.addEventListener("submit", async (event) => {
-
     event.preventDefault();
-
-    message.textContent = "Attendi...";
-    submitButton.disabled = true;
 
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
-    try {
+    submitButton.disabled = true;
+    showMessage("Attendi...");
 
+    try {
         let result;
 
         if (isRegistering) {
-
             result = await client.auth.signUp({
-                email: email,
-                password: password,
+                email,
+                password,
                 options: {
-                    emailRedirectTo: window.location.origin +
-                        window.location.pathname
+                    emailRedirectTo:
+                        window.location.origin + window.location.pathname
                 }
             });
-
         } else {
-
             result = await client.auth.signInWithPassword({
-                email: email,
-                password: password
+                email,
+                password
             });
-
         }
 
         if (result.error) {
@@ -432,47 +442,19 @@ authForm.addEventListener("submit", async (event) => {
         }
 
         if (isRegistering && !result.data.session) {
-
-            message.textContent =
-                "Registrazione completata! Controlla la tua email per confermare l'account.";
-
+            showMessage(
+                "Registrazione completata! Controlla la tua email per confermare l'account."
+            );
         } else {
-
-            message.textContent = "Accesso effettuato!";
-
+            showMessage("Accesso effettuato!");
         }
 
     } catch (error) {
-
-        message.textContent = "Errore: " + error.message;
-
+        showMessage("Errore: " + error.message);
     } finally {
-
         submitButton.disabled = false;
-
     }
-
 });
-
-// MOSTRA L'ACCOUNT
-
-function updateUser(session) {
-
-    if (session) {
-
-        authBox.style.display = "none";
-        userArea.style.display = "block";
-
-        userEmail.textContent = session.user.email;
-
-    } else {
-
-        authBox.style.display = "block";
-        userArea.style.display = "none";
-
-    }
-
-}
 
 // CONTROLLO DELLA SESSIONE
 
@@ -480,26 +462,24 @@ client.auth.onAuthStateChange((event, session) => {
     updateUser(session);
 });
 
-client.auth.getSession().then(({ data }) => {
+client.auth.getSession().then(({ data, error }) => {
+    if (error) {
+        showMessage("Errore nel controllo dell'account: " + error.message);
+        return;
+    }
+
     updateUser(data.session);
 });
 
 // USCITA DALL'ACCOUNT
 
-document.getElementById("logout-button")
-.addEventListener("click", async () => {
-
+logoutButton.addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
 
     if (error) {
-        message.textContent = "Errore durante l'uscita: " + error.message;
+        showMessage("Errore durante l'uscita: " + error.message);
     } else {
-        message.textContent = "Hai effettuato la disconnessione.";
+        showMessage("Disconnessione effettuata.");
     }
-
 });
-
 </script>
-
-</body>
-</html>
