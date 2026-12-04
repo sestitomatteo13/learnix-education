@@ -272,6 +272,7 @@ input, textarea, select {
   margin: 12px 0;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .chat-message.lumi {
@@ -285,20 +286,69 @@ input, textarea, select {
   margin-left: auto;
 }
 
+.chat-message img {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+
 .chat-input {
   display: flex;
+  align-items: flex-end;
   gap: 10px;
   padding: 14px;
   border-top: 1px solid var(--border);
 }
 
 .chat-input textarea {
+  flex: 1;
+  width: auto;
   margin: 0;
-  resize: none;
+  resize: vertical;
   min-height: 48px;
+  max-height: 120px;
 }
 
 .chat-input button { align-self: stretch; }
+
+.photo-button {
+  background: #e8f0ff;
+  color: var(--blue);
+  padding: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.photo-button:hover {
+  background: #dce9ff;
+}
+
+.photo-preview {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8faff;
+}
+
+.photo-preview img {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.remove-photo {
+  background: #ffecec;
+  color: #c62828;
+  padding: 8px 12px;
+}
 
 .small-note {
   font-size: 12px;
@@ -314,18 +364,34 @@ footer {
 
 @media(max-width:700px) {
   .app-layout { grid-template-columns: 1fr; }
+
   .sidebar {
     display: flex;
     overflow-x: auto;
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
+
   .sidebar button {
     min-width: max-content;
     width: auto;
   }
+
   .content { padding: 18px; }
+
   .chat-box { height: 65vh; }
+
+  .chat-input {
+    flex-wrap: wrap;
+  }
+
+  .chat-input textarea {
+    min-width: 100%;
+    order: 1;
+  }
+
+  .photo-button { order: 2; }
+  .chat-input button { order: 3; }
 }
 </style>
 </head>
@@ -479,12 +545,32 @@ footer {
     </div>
 
     <div class="chat-input">
+      <label for="student-photo" class="photo-button">📎 Foto</label>
+
+      <input
+        type="file"
+        id="student-photo"
+        accept="image/*"
+        hidden
+        onchange="previewPhoto()"
+      >
+
       <textarea id="student-input" placeholder="Scrivi un messaggio a LUMI..."></textarea>
+
       <button class="primary" onclick="sendMessage('student')">Invia</button>
+    </div>
+
+    <div id="student-photo-preview" class="photo-preview hidden">
+      <img id="student-preview-image" alt="Anteprima fotografia">
+      <span id="student-preview-name"></span>
+      <button class="remove-photo" onclick="removePhoto()">Rimuovi</button>
     </div>
   </div>
 
-  <p class="small-note">L'interfaccia della chat è pronta. Il collegamento all'intelligenza artificiale deve ancora essere attivato.</p>
+  <p class="small-note">
+    Puoi scrivere un messaggio o selezionare una fotografia.
+    L'analisi automatica delle immagini sarà disponibile con il collegamento AI.
+  </p>
 </section>
 
 <!-- STUDENTE: QUIZ -->
@@ -557,7 +643,9 @@ footer {
     </div>
   </div>
 
-  <p class="small-note">L'interfaccia della chat è pronta. Il collegamento all'intelligenza artificiale deve ancora essere attivato.</p>
+  <p class="small-note">
+    L'interfaccia della chat è pronta. Il collegamento all'intelligenza artificiale deve ancora essere attivato.
+  </p>
 </section>
 
 <!-- PROFESSORE: MATERIALI -->
@@ -617,6 +705,8 @@ const client = window.supabase.createClient(
 let isRegister = false;
 let currentUser = null;
 let currentRole = null;
+let selectedPhoto = null;
+let photoPreviewURL = null;
 
 const $ = id => document.getElementById(id);
 
@@ -764,7 +854,9 @@ function setupDashboard(role) {
     const button = document.createElement("button");
     button.textContent = item[1];
     button.onclick = () => showPanel(item[0]);
+
     if (index === 0) button.classList.add("active");
+
     $("sidebar").appendChild(button);
   });
 
@@ -786,16 +878,13 @@ function showPanel(id) {
     button.classList.remove("active");
   });
 
-  const buttons = [...$("sidebar").children];
-  const index = buttons.findIndex(button => {
-    return button.onclick && button.textContent;
-  });
-
   const labels = currentRole === "student"
     ? ["student-home", "student-lumi", "student-quiz", "student-progress", "profile"]
     : ["teacher-home", "teacher-lumi", "teacher-materials", "profile"];
 
   const buttonIndex = labels.indexOf(id);
+  const buttons = [...$("sidebar").children];
+
   if (buttonIndex >= 0 && buttons[buttonIndex]) {
     buttons[buttonIndex].classList.add("active");
   }
@@ -806,27 +895,98 @@ function changeRole() {
   $("role-selection").classList.remove("hidden");
 }
 
+/* CARICAMENTO FOTO */
+
+function previewPhoto() {
+  const file = $("student-photo").files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Seleziona un file immagine valido.");
+    $("student-photo").value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("La fotografia è troppo grande. Il limite è 5 MB.");
+    $("student-photo").value = "";
+    return;
+  }
+
+  selectedPhoto = file;
+
+  if (photoPreviewURL) {
+    URL.revokeObjectURL(photoPreviewURL);
+  }
+
+  photoPreviewURL = URL.createObjectURL(file);
+
+  $("student-preview-image").src = photoPreviewURL;
+  $("student-preview-name").textContent = file.name;
+  $("student-photo-preview").classList.remove("hidden");
+}
+
+function removePhoto() {
+  selectedPhoto = null;
+
+  if (photoPreviewURL) {
+    URL.revokeObjectURL(photoPreviewURL);
+    photoPreviewURL = null;
+  }
+
+  $("student-photo").value = "";
+  $("student-preview-image").removeAttribute("src");
+  $("student-preview-name").textContent = "";
+  $("student-photo-preview").classList.add("hidden");
+}
+
+/* CHAT LUMI */
+
 function sendMessage(role) {
   const input = $(role + "-input");
   const messages = $(role + "-messages");
   const text = input.value.trim();
 
-  if (!text) return;
+  const photo = role === "student" ? selectedPhoto : null;
+
+  if (!text && !photo) return;
 
   const userMessage = document.createElement("div");
   userMessage.className = "chat-message user";
-  userMessage.textContent = text;
+
+  if (text) {
+    const textElement = document.createElement("div");
+    textElement.textContent = text;
+    userMessage.appendChild(textElement);
+  }
+
+  if (photo) {
+    const imageElement = document.createElement("img");
+    imageElement.src = URL.createObjectURL(photo);
+    imageElement.alt = "Fotografia inviata a LUMI";
+    userMessage.appendChild(imageElement);
+  }
+
   messages.appendChild(userMessage);
 
   const reply = document.createElement("div");
   reply.className = "chat-message lumi";
 
   if (role === "student") {
-    reply.textContent =
-      "Ho ricevuto la tua richiesta! 💙\n\n" +
-      "L'interfaccia di LUMI Studente è pronta. " +
-      "Per rispondere davvero alle domande e spiegare gli argomenti, " +
-      "dobbiamo ancora collegare il motore di intelligenza artificiale.";
+    if (photo) {
+      reply.textContent =
+        "Ho ricevuto la tua fotografia! 💙\n\n" +
+        "Al momento posso mostrarla nella conversazione, " +
+        "ma non posso ancora analizzarla automaticamente. " +
+        "Attiveremo questa funzione quando collegheremo l'intelligenza artificiale.";
+    } else {
+      reply.textContent =
+        "Ho ricevuto la tua richiesta! 💙\n\n" +
+        "L'interfaccia di LUMI Studente è pronta. " +
+        "Per rispondere davvero alle domande e spiegare gli argomenti, " +
+        "dobbiamo ancora collegare il motore di intelligenza artificiale.";
+    }
   } else {
     reply.textContent =
       "Ho ricevuto la tua richiesta, Professore! 💙\n\n" +
@@ -836,14 +996,24 @@ function sendMessage(role) {
   }
 
   messages.appendChild(reply);
+
   input.value = "";
+
+  if (role === "student" && photo) {
+    removePhoto();
+  }
+
   messages.scrollTop = messages.scrollHeight;
 }
 
 async function logout() {
   await client.auth.signOut();
+
+  removePhoto();
+
   currentUser = null;
   currentRole = null;
+
   $("app").classList.add("hidden");
   $("dashboard").classList.add("hidden");
   $("role-selection").classList.add("hidden");
@@ -859,6 +1029,7 @@ client.auth.getSession().then(({ data, error }) => {
     console.error(error);
     return;
   }
+
   updateUser(data.session);
 });
 </script>
