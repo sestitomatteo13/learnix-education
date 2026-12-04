@@ -1,5 +1,3 @@
-
-```html
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -468,8 +466,6 @@ footer {
 
 <main class="content">
 
-<!-- STUDENTE HOME -->
-
 <section id="student-home" class="panel">
   <h1 class="welcome">Area Studente</h1>
   <p>Benvenuto! Da dove vuoi iniziare oggi?</p>
@@ -494,8 +490,6 @@ footer {
     </div>
   </div>
 </section>
-
-<!-- STUDENTE LUMI -->
 
 <section id="student-lumi" class="panel">
   <div class="lumi-header">
@@ -536,8 +530,6 @@ footer {
   </p>
 </section>
 
-<!-- STUDENTE QUIZ -->
-
 <section id="student-quiz" class="panel">
   <h1 class="welcome">I tuoi quiz</h1>
   <div class="card">
@@ -547,8 +539,6 @@ footer {
   </div>
 </section>
 
-<!-- STUDENTE PROGRESSI -->
-
 <section id="student-progress" class="panel">
   <h1 class="welcome">I tuoi progressi</h1>
   <div class="card">
@@ -556,8 +546,6 @@ footer {
     <p>In questa sezione saranno raccolti i tuoi risultati e le attività completate.</p>
   </div>
 </section>
-
-<!-- PROFESSORE HOME -->
 
 <section id="teacher-home" class="panel">
   <h1 class="welcome">Area Professore</h1>
@@ -583,8 +571,6 @@ footer {
     </div>
   </div>
 </section>
-
-<!-- PROFESSORE LUMI -->
 
 <section id="teacher-lumi" class="panel">
   <div class="lumi-header">
@@ -625,8 +611,6 @@ footer {
   </p>
 </section>
 
-<!-- PROFESSORE MATERIALI -->
-
 <section id="teacher-materials" class="panel">
   <h1 class="welcome">Materiali didattici</h1>
 
@@ -655,8 +639,6 @@ footer {
   <p>Per generare automaticamente questi materiali sarà necessario attivare il collegamento con LUMI.</p>
 </section>
 
-<!-- PROFILO -->
-
 <section id="profile" class="panel">
   <h1 class="welcome">Il tuo profilo</h1>
   <div class="card">
@@ -677,6 +659,10 @@ footer {
 const SUPABASE_URL = "https://husvnazzhyrzjfmrfely.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
 
+/* COLLEGAMENTO LUMI - CLOUDFLARE */
+
+const LUMI_WORKER_URL = "https://learnix-lumi.matteosestito27.workers.dev/";
+
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let isRegister = false;
@@ -691,6 +677,11 @@ const selectedPhotos = {
 const previewURLs = {
   student: null,
   teacher: null
+};
+
+const chatHistory = {
+  student: [],
+  teacher: []
 };
 
 const $ = id => document.getElementById(id);
@@ -927,9 +918,9 @@ function removePhoto(role) {
   $(role + "-photo-preview").classList.add("hidden");
 }
 
-/* CHAT LUMI */
+/* CHAT LUMI COLLEGATA A CLOUDFLARE */
 
-function sendMessage(role) {
+async function sendMessage(role) {
   const input = $(role + "-input");
   const messages = $(role + "-messages");
   const text = input.value.trim();
@@ -952,45 +943,79 @@ function sendMessage(role) {
 
     imageElement.src = imageURL;
     imageElement.alt = "Fotografia inviata a LUMI";
-
     imageElement.onload = () => URL.revokeObjectURL(imageURL);
 
     userMessage.appendChild(imageElement);
   }
 
   messages.appendChild(userMessage);
+  input.value = "";
 
   const reply = document.createElement("div");
   reply.className = "chat-message lumi";
-
-  if (photo && role === "student") {
-    reply.textContent =
-      "Ho ricevuto la tua fotografia! 💙\n\n" +
-      "La vedo nella conversazione, ma non posso ancora analizzarne il contenuto automaticamente. " +
-      "Questa funzione sarà attivata quando collegheremo l'intelligenza artificiale.";
-  } else if (photo && role === "teacher") {
-    reply.textContent =
-      "Ho ricevuto la tua fotografia, Professore! 💙\n\n" +
-      "La vedo nella conversazione, ma non posso ancora analizzarne il contenuto automaticamente. " +
-      "Collegheremo questa funzione insieme all'intelligenza artificiale.";
-  } else if (role === "student") {
-    reply.textContent =
-      "Ho ricevuto la tua richiesta! 💙\n\n" +
-      "L'interfaccia di LUMI Studente è pronta. " +
-      "Per rispondere davvero alle domande e spiegare gli argomenti dobbiamo ancora collegare il motore di intelligenza artificiale.";
-  } else {
-    reply.textContent =
-      "Ho ricevuto la tua richiesta, Professore! 💙\n\n" +
-      "L'interfaccia di LUMI Professore è pronta. " +
-      "Per creare automaticamente verifiche, mappe e materiali dobbiamo ancora collegare il motore di intelligenza artificiale.";
-  }
-
+  reply.textContent = "LUMI sta preparando una risposta... 💙";
   messages.appendChild(reply);
 
-  input.value = "";
+  messages.scrollTop = messages.scrollHeight;
 
   if (photo) {
     removePhoto(role);
+
+    if (!text) {
+      reply.textContent =
+        "Ho ricevuto la fotografia! 💙 Per ora posso rispondere ai messaggi scritti, ma non posso ancora analizzare automaticamente le immagini.";
+      return;
+    }
+  }
+
+  const userPrompt = role === "teacher"
+    ? "Agisci come assistente per un insegnante. Aiutami con questa richiesta: " + text
+    : text;
+
+  chatHistory[role].push({
+    role: "user",
+    content: userPrompt
+  });
+
+  if (chatHistory[role].length > 20) {
+    chatHistory[role] = chatHistory[role].slice(-20);
+  }
+
+  try {
+    const response = await fetch(LUMI_WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: chatHistory[role]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Il servizio AI non è disponibile.");
+    }
+
+    const data = await response.json();
+
+    if (!data.response) {
+      throw new Error("Risposta non valida.");
+    }
+
+    reply.textContent = data.response;
+
+    chatHistory[role].push({
+      role: "assistant",
+      content: data.response
+    });
+
+  } catch (error) {
+    console.error("Errore LUMI:", error);
+
+    reply.textContent =
+      "Mi dispiace, al momento non riesco a rispondere. 💙 Controlla la connessione e riprova tra poco.";
+
+    chatHistory[role].pop();
   }
 
   messages.scrollTop = messages.scrollHeight;
@@ -1003,6 +1028,9 @@ async function logout() {
 
   removePhoto("student");
   removePhoto("teacher");
+
+  chatHistory.student = [];
+  chatHistory.teacher = [];
 
   currentUser = null;
   currentRole = null;
@@ -1031,4 +1059,4 @@ client.auth.getSession().then(({ data, error }) => {
 
 </body>
 </html>
-```
+
