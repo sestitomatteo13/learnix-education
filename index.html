@@ -6,6 +6,8 @@
   <title>LEARNIX – Impara senza limiti</title>
   <meta name="description" content="LEARNIX: la piattaforma per imparare, insegnare e creare con LUMI.">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 
   <style>
     :root {
@@ -564,6 +566,22 @@
       text-align: center;
     }
 
+    .export-toolbar { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; padding:12px; background:#f7faff; border:1px solid var(--border); border-radius:13px; }
+    .export-toolbar button { font-size:13px; padding:10px 13px; }
+    .concept-map { width:100%; margin-top:16px; padding:22px; background:#fff; border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); color:var(--navy); }
+    .concept-map h2 { text-align:center; color:var(--blue); margin-bottom:18px; }
+    .map-center { width:max-content; max-width:100%; margin:0 auto 22px; padding:14px 22px; border-radius:14px; background:var(--blue); color:white; font-weight:800; text-align:center; }
+    .map-branches { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
+    .map-branch { border:1px solid #cfe0fb; border-top:5px solid var(--blue); border-radius:13px; padding:13px; background:#f7faff; }
+    .map-branch h3 { color:var(--navy); font-size:15px; margin-bottom:9px; }
+    .map-branch ul { padding-left:19px; color:#405777; line-height:1.55; font-size:13px; }
+    .map-branch li { margin:5px 0; }
+    .export-paper { background:#fff; color:#17243a; padding:28px; font-family:Arial,sans-serif; line-height:1.55; }
+    .export-paper h1 { color:#12376c; font-size:24px; margin-bottom:18px; }
+    .export-paper h2 { color:#1769e0; font-size:18px; margin:18px 0 8px; }
+    .export-paper p { margin:7px 0; white-space:pre-wrap; }
+    .export-paper .doc-line { margin:5px 0; }
+
     @media (max-width: 900px) {
       .hero {
         grid-template-columns: 1fr;
@@ -1010,8 +1028,7 @@
           </div>
 
           <div class="task-box">
-            I materiali vengono generati come testo nella conversazione con LUMI.
-            Le funzioni di esportazione in PDF o Word non sono ancora attive.
+            Dopo la generazione puoi esportare i materiali in PDF o Word. Le mappe concettuali vengono anche mostrate in forma grafica.
           </div>
         </section>
 
@@ -1061,6 +1078,9 @@
     let currentRole = null;
     let isRegister = false;
     let authBusy = false;
+    let activeTeacherTask = null;
+    let lastTeacherMaterial = "";
+    let lastTeacherMap = null;
 
     const chatHistory = {
       student: [],
@@ -1381,6 +1401,171 @@
       }
     }
 
+    function safeFileName(value) {
+      return (value || "materiale-learnix").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9-_ ]/g, "").trim().replace(/\s+/g, "-").slice(0,55) || "materiale-learnix";
+    }
+
+    function materialTitle(text) {
+      const first = (text || "").split("\n").map(x => x.trim()).find(x => x.length > 3);
+      return (first || "Materiale didattico LEARNIX").replace(/^#+\s*/, "").slice(0,90);
+    }
+
+    function buildPrintableMaterial(title, text) {
+      const root = document.createElement("div");
+      root.className = "export-paper";
+      const h1 = document.createElement("h1");
+      h1.textContent = title;
+      root.appendChild(h1);
+      (text || "").split(/\r?\n/).forEach(line => {
+        const clean = line.trim();
+        if (!clean) return;
+        let el;
+        if (/^#{1,3}\s/.test(clean)) {
+          el = document.createElement(clean.startsWith("###") ? "h3" : "h2");
+          el.textContent = clean.replace(/^#+\s*/, "");
+        } else if (/^(?:[-*•]|\d+[.)])\s/.test(clean)) {
+          el = document.createElement("p");
+          el.className = "doc-line";
+          el.textContent = clean;
+        } else {
+          el = document.createElement("p");
+          el.textContent = clean;
+        }
+        root.appendChild(el);
+      });
+      const footer = document.createElement("p");
+      footer.style.cssText = "margin-top:28px;color:#718096;font-size:10px;text-align:center";
+      footer.textContent = "LEARNIX · Materiale didattico";
+      root.appendChild(footer);
+      return root;
+    }
+
+    async function downloadMaterialPDF(text, title, element = null) {
+      if (typeof html2pdf === "undefined") {
+        alert("La libreria PDF non è stata caricata. Controlla la connessione e ricarica la pagina.");
+        return;
+      }
+      const paper = element || buildPrintableMaterial(title, text);
+      const options = {
+        margin: [12, 12, 14, 12],
+        filename: safeFileName(title) + ".pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"] }
+      };
+      await html2pdf().set(options).from(paper).save();
+    }
+
+    async function downloadMaterialWord(text, title) {
+      if (!window.docx) {
+        alert("La libreria Word non è stata caricata. Controlla la connessione e ricarica la pagina.");
+        return;
+      }
+      const { Document, Packer, Paragraph, TextRun, HeadingLevel } = window.docx;
+      const paragraphs = [new Paragraph({ text: title, heading: HeadingLevel.TITLE, spacing: { after: 260 } })];
+      (text || "").split(/\r?\n/).forEach(line => {
+        const clean = line.trim();
+        if (!clean) { paragraphs.push(new Paragraph({ text: "" })); return; }
+        if (/^#{1,3}\s/.test(clean)) {
+          paragraphs.push(new Paragraph({ text: clean.replace(/^#+\s*/, ""), heading: clean.startsWith("###") ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_1, spacing: { before: 180, after: 100 } }));
+        } else {
+          paragraphs.push(new Paragraph({ children: [new TextRun(clean)], spacing: { after: 80 }, bullet: /^[-*•]\s/.test(clean) ? { indent: 360 } : undefined }));
+        }
+      });
+      paragraphs.push(new Paragraph({ text: "LEARNIX · Materiale didattico", spacing: { before: 300 } }));
+      const doc = new Document({ sections: [{ properties: {}, children: paragraphs }] });
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safeFileName(title) + ".docx";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function parseConceptMap(text) {
+      const lines = (text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      let central = "Argomento principale";
+      const branches = [];
+      let current = null;
+      for (const raw of lines) {
+        const line = raw.replace(/^```.*$/g, "").trim();
+        if (!line) continue;
+        if (/^(concetto centrale|tema centrale|argomento|titolo)\s*[:\-]/i.test(line)) {
+          central = line.replace(/^[^:\-]+[:\-]\s*/, "").replace(/^\*\*|\*\*$/g, "");
+          continue;
+        }
+        const heading = line.match(/^#{1,3}\s+(.+)/) || line.match(/^\*\*(.{2,90})\*\*:?$/);
+        const bullet = line.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
+        if (heading) {
+          current = { title: heading[1].replace(/\*\*/g, ""), items: [] };
+          branches.push(current);
+        } else if (bullet) {
+          const item = bullet[1].replace(/\*\*/g, "");
+          if (!current) { current = { title: "Concetti principali", items: [] }; branches.push(current); }
+          current.items.push(item);
+        } else if (line.length < 85 && branches.length < 8 && !/[.!?]$/.test(line)) {
+          current = { title: line.replace(/\*\*/g, ""), items: [] };
+          branches.push(current);
+        } else {
+          if (!current) { current = { title: "Informazioni", items: [] }; branches.push(current); }
+          current.items.push(line.replace(/\*\*/g, ""));
+        }
+      }
+      if (!branches.length) {
+        const chunks = (text || "").split(/\n+/).map(x => x.replace(/^[-*•]\s*/, "").trim()).filter(Boolean);
+        chunks.slice(1).forEach((item, i) => branches.push({ title: "Idea " + (i + 1), items: [item] }));
+        if (chunks[0]) central = chunks[0];
+      }
+      return { central, branches: branches.slice(0, 10).map(b => ({ title: b.title, items: b.items.slice(0, 8) })) };
+    }
+
+    function createConceptMapElement(map) {
+      const root = document.createElement("div");
+      root.className = "concept-map";
+      const title = document.createElement("h2"); title.textContent = "Mappa concettuale"; root.appendChild(title);
+      const center = document.createElement("div"); center.className = "map-center"; center.textContent = map.central; root.appendChild(center);
+      const grid = document.createElement("div"); grid.className = "map-branches";
+      map.branches.forEach(branch => {
+        const card = document.createElement("section"); card.className = "map-branch";
+        const h = document.createElement("h3"); h.textContent = branch.title; card.appendChild(h);
+        if (branch.items.length) {
+          const ul = document.createElement("ul");
+          branch.items.forEach(item => { const li = document.createElement("li"); li.textContent = item; ul.appendChild(li); });
+          card.appendChild(ul);
+        }
+        grid.appendChild(card);
+      });
+      root.appendChild(grid);
+      return root;
+    }
+
+    function addTeacherExports(reply, text, isMap) {
+      lastTeacherMaterial = text;
+      const title = materialTitle(text);
+      if (isMap) {
+        lastTeacherMap = parseConceptMap(text);
+        const mapElement = createConceptMapElement(lastTeacherMap);
+        reply.appendChild(mapElement);
+        const mapPDF = document.createElement("button");
+        mapPDF.className = "secondary"; mapPDF.textContent = "⬇ Scarica mappa PDF";
+        mapPDF.onclick = () => downloadMaterialPDF("", "Mappa-concettuale-" + safeFileName(lastTeacherMap.central), mapElement);
+        const mapWord = document.createElement("button");
+        mapWord.className = "secondary"; mapWord.textContent = "⬇ Scarica mappa Word";
+        mapWord.onclick = () => downloadMaterialWord(lastTeacherMap.central + "\n\n" + lastTeacherMap.branches.map(b => b.title + "\n" + b.items.map(i => "• " + i).join("\n")).join("\n\n"), "Mappa-concettuale-" + safeFileName(lastTeacherMap.central));
+        const bar = document.createElement("div"); bar.className = "export-toolbar"; bar.append(mapPDF, mapWord); reply.appendChild(bar);
+      } else {
+        const bar = document.createElement("div"); bar.className = "export-toolbar";
+        const pdf = document.createElement("button"); pdf.className = "secondary"; pdf.textContent = "⬇ Scarica PDF";
+        pdf.onclick = () => downloadMaterialPDF(text, title);
+        const word = document.createElement("button"); word.className = "secondary"; word.textContent = "⬇ Scarica Word";
+        word.onclick = () => downloadMaterialWord(text, title);
+        bar.append(pdf, word); reply.appendChild(bar);
+      }
+    }
+
     async function sendMessage(role) {
       if (role !== "student" && role !== "teacher") return;
 
@@ -1403,8 +1588,14 @@
       sendButton.disabled = true;
       sendButton.textContent = "Attendi...";
 
+      const taskRules = {
+        quiz: "Crea una verifica completa e pronta da stampare. Inserisci titolo, materia, classe, nome e data, istruzioni, domande numerate e varie, punteggio accanto a ogni domanda, totale dei punti e criteri di valutazione. Alla fine aggiungi una sezione separata intitolata SOLUZIONI PER IL DOCENTE con risposte corrette e criteri. Non inventare dati mancanti: chiedili prima.",
+        map: "Crea una mappa concettuale strutturata e leggibile. Indica chiaramente 'Concetto centrale: ...', poi usa titoli brevi per ogni ramo principale e punti elenco per sotto-concetti e collegamenti. Usa parole-legame e relazioni corrette. Se mancano argomento, classe o materia, chiedili prima.",
+        document: "Crea un documento didattico completo e pronto all'uso, con titolo, destinatari, obiettivi, istruzioni, contenuti, attività, esercizi e spazio per le risposte. Se mancano informazioni essenziali, chiedile prima.",
+        explanation: "Prepara una lezione completa e accurata con titolo, destinatari, obiettivi, introduzione, spiegazione progressiva, esempi, riepilogo, verifica finale e soluzioni per il docente in sezione separata. Controlla l'accuratezza dei fatti. Se mancano dati essenziali, chiedili prima."
+      };
       const userPrompt = role === "teacher"
-        ? "Agisci come assistente didattico professionale per un insegnante. Rispondi in italiano, in modo completo, preciso e ben organizzato. Se mancano informazioni indispensabili, fai prima soltanto le domande necessarie. Quando hai le informazioni, realizza direttamente il materiale richiesto, non limitarti a descrivere come farlo. Usa titoli, sezioni, elenchi e tabelle testuali quando utili. Per una verifica includi consegne, domande varie, punteggi e soluzioni separate alla fine; per una mappa concettuale includi concetto centrale, rami, sotto-concetti e collegamenti; per un documento crea un testo già pronto da usare con titolo, obiettivi, istruzioni, contenuti e attività; per una spiegazione prepara una lezione completa con obiettivi, introduzione, spiegazione, esempi, riepilogo e domande finali. Non dichiarare di aver creato file PDF o Word: produci il contenuto nella chat. Richiesta del professore: " + text
+        ? "Agisci come assistente didattico professionale. Rispondi in italiano, con precisione e organizzazione. Se la richiesta è per un materiale, produci il contenuto completo e pronto da usare, non una descrizione del procedimento. " + (activeTeacherTask ? taskRules[activeTeacherTask] + " " : "") + "Richiesta: " + text
         : "Agisci come tutor didattico. Spiega in modo chiaro, adatto a uno studente, con esempi quando utili. Aiutami a capire senza fare tutto al posto mio: " + text;
 
       chatHistory[role].push({
@@ -1438,6 +1629,12 @@
         }
 
         reply.textContent = data.response;
+
+        if (role === "teacher" && activeTeacherTask && data.response.length > 450) {
+          const isMap = activeTeacherTask === "map";
+          addTeacherExports(reply, data.response, isMap);
+          activeTeacherTask = null;
+        }
 
         chatHistory[role].push({
           role: "assistant",
@@ -1496,31 +1693,25 @@
     function startTeacherTask(type) {
       const prompts = {
         quiz:
-          "Voglio creare una VERIFICA completa pronta da utilizzare in classe. Prima chiedimi materia, classe, argomento, durata e livello di difficoltà. Se utile, chiedimi anche il numero di domande. Dopo le mie risposte, prepara la verifica con intestazione, istruzioni per gli studenti, domande di tipologie diverse, punteggio per ogni esercizio e totale. Metti le soluzioni e la griglia di valutazione in una sezione separata, chiaramente destinata al docente.",
+          "Aiutami a preparare una verifica. Prima chiedimi materia, classe, argomento e durata. Poi crea una verifica ordinata con domande di diverso tipo, punteggi e soluzioni in una sezione separata.",
 
         map:
-          "Voglio creare una MAPPA CONCETTUALE completa. Prima chiedimi materia, classe e argomento. Dopo le mie risposte, costruisci una mappa testuale ordinata con concetto centrale, rami principali, sotto-concetti, parole-collegamento e relazioni tra i concetti. Concludi con una breve legenda o un riepilogo dei collegamenti.",
+          "Voglio creare una mappa concettuale grafica. Prima chiedimi materia, classe e argomento. Dopo le mie risposte, restituisci un concetto centrale, 4-7 rami principali e sotto-concetti con parole-legame, usando titoli brevi e punti elenco ben distinti.",
 
         document:
-          "Voglio creare un DOCUMENTO DIDATTICO completo e pronto da utilizzare. Prima chiedimi materia, classe, argomento, destinatari e obiettivo. Dopo le mie risposte, prepara il documento con titolo, obiettivi, istruzioni, spiegazione o contenuti, attività ed esercizi e, se adatto, spazio per le risposte. Mantieni una formattazione chiara con sezioni e titoli.",
+          "Aiutami a creare un documento didattico. Prima chiedimi materia, classe, argomento e obiettivo. Prepara un documento ordinato con titolo, istruzioni, contenuti, attività e spazio per le risposte.",
 
         explanation:
-          "Voglio preparare una SPIEGAZIONE COMPLETA per una lezione. Prima chiedimi materia, classe, argomento e durata prevista. Dopo le mie risposte, prepara una lezione con obiettivi didattici, introduzione, spiegazione graduale dei concetti, esempi, eventuali analogie, riepilogo e domande finali per controllare la comprensione."
+          "Aiutami a preparare una spiegazione per una lezione. Prima chiedimi materia, classe e argomento. Organizza la spiegazione con obiettivi, introduzione, concetti principali, esempi, riepilogo e domande finali."
       };
 
       const prompt = prompts[type];
       if (!prompt) return;
+      activeTeacherTask = type;
 
       showPanel("teacher-lumi");
       $("teacher-input").value = prompt;
       $("teacher-input").focus();
-
-      // Invia automaticamente la richiesta a LUMI.
-      window.setTimeout(() => {
-        if (!$("teacher-send").disabled) {
-          sendMessage("teacher");
-        }
-      }, 120);
     }
 
     /* RIEPILOGO ATTIVITÀ */
