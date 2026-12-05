@@ -1404,7 +1404,7 @@
       sendButton.textContent = "Attendi...";
 
       const userPrompt = role === "teacher"
-        ? "Agisci come assistente per un insegnante. Aiutami con questa richiesta. Fornisci risposte chiare, organizzate e utilizzabili nella didattica: " + text
+        ? "Agisci come assistente didattico professionale per un insegnante. Rispondi in italiano, in modo completo, preciso e ben organizzato. Se mancano informazioni indispensabili, fai prima soltanto le domande necessarie. Quando hai le informazioni, realizza direttamente il materiale richiesto, non limitarti a descrivere come farlo. Usa titoli, sezioni, elenchi e tabelle testuali quando utili. Per una verifica includi consegne, domande varie, punteggi e soluzioni separate alla fine; per una mappa concettuale includi concetto centrale, rami, sotto-concetti e collegamenti; per un documento crea un testo già pronto da usare con titolo, obiettivi, istruzioni, contenuti e attività; per una spiegazione prepara una lezione completa con obiettivi, introduzione, spiegazione, esempi, riepilogo e domande finali. Non dichiarare di aver creato file PDF o Word: produci il contenuto nella chat. Richiesta del professore: " + text
         : "Agisci come tutor didattico. Spiega in modo chiaro, adatto a uno studente, con esempi quando utili. Aiutami a capire senza fare tutto al posto mio: " + text;
 
       chatHistory[role].push({
@@ -1496,16 +1496,16 @@
     function startTeacherTask(type) {
       const prompts = {
         quiz:
-          "Aiutami a preparare una verifica. Prima chiedimi materia, classe, argomento e durata. Poi crea una verifica ordinata con domande di diverso tipo, punteggi e soluzioni in una sezione separata.",
+          "Voglio creare una VERIFICA completa pronta da utilizzare in classe. Prima chiedimi materia, classe, argomento, durata e livello di difficoltà. Se utile, chiedimi anche il numero di domande. Dopo le mie risposte, prepara la verifica con intestazione, istruzioni per gli studenti, domande di tipologie diverse, punteggio per ogni esercizio e totale. Metti le soluzioni e la griglia di valutazione in una sezione separata, chiaramente destinata al docente.",
 
         map:
-          "Aiutami a creare una mappa concettuale. Prima chiedimi materia, classe e argomento. Organizza il risultato con concetto centrale, concetti principali, sotto-concetti e collegamenti, usando uno schema testuale chiaro.",
+          "Voglio creare una MAPPA CONCETTUALE completa. Prima chiedimi materia, classe e argomento. Dopo le mie risposte, costruisci una mappa testuale ordinata con concetto centrale, rami principali, sotto-concetti, parole-collegamento e relazioni tra i concetti. Concludi con una breve legenda o un riepilogo dei collegamenti.",
 
         document:
-          "Aiutami a creare un documento didattico. Prima chiedimi materia, classe, argomento e obiettivo. Prepara un documento ordinato con titolo, istruzioni, contenuti, attività e spazio per le risposte.",
+          "Voglio creare un DOCUMENTO DIDATTICO completo e pronto da utilizzare. Prima chiedimi materia, classe, argomento, destinatari e obiettivo. Dopo le mie risposte, prepara il documento con titolo, obiettivi, istruzioni, spiegazione o contenuti, attività ed esercizi e, se adatto, spazio per le risposte. Mantieni una formattazione chiara con sezioni e titoli.",
 
         explanation:
-          "Aiutami a preparare una spiegazione per una lezione. Prima chiedimi materia, classe e argomento. Organizza la spiegazione con obiettivi, introduzione, concetti principali, esempi, riepilogo e domande finali."
+          "Voglio preparare una SPIEGAZIONE COMPLETA per una lezione. Prima chiedimi materia, classe, argomento e durata prevista. Dopo le mie risposte, prepara una lezione con obiettivi didattici, introduzione, spiegazione graduale dei concetti, esempi, eventuali analogie, riepilogo e domande finali per controllare la comprensione."
       };
 
       const prompt = prompts[type];
@@ -1514,6 +1514,13 @@
       showPanel("teacher-lumi");
       $("teacher-input").value = prompt;
       $("teacher-input").focus();
+
+      // Invia automaticamente la richiesta a LUMI.
+      window.setTimeout(() => {
+        if (!$("teacher-send").disabled) {
+          sendMessage("teacher");
+        }
+      }, 120);
     }
 
     /* RIEPILOGO ATTIVITÀ */
