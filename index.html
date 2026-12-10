@@ -510,121 +510,87 @@
       border-color: var(--blue);
     }
 
-    .chat-note {
-      color: var(--muted);
-      font-size: 12px;
-      padding: 10px 16px 14px;
+    .chat-input-area button {
+      align-self: flex-end;
+      min-height: 48px;
     }
 
-    /* QUIZ / MATERIALI */
+    /* MATERIALI */
 
-    .task-box {
-      margin-top: 20px;
-      padding: 20px;
-      background: #edf4ff;
-      border-radius: 15px;
-      color: #405777;
-      line-height: 1.6;
-      font-size: 14px;
-    }
-
-    .profile-box {
-      max-width: 650px;
-    }
-
-    .profile-row {
+    .material-actions {
       display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border);
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 15px;
     }
 
-    .profile-row span:first-child {
-      color: var(--muted);
+    .material-actions button {
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 9px;
     }
 
-    .profile-row strong {
-      color: var(--navy);
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-    .empty-state {
+    .concept-map {
       background: white;
-      border: 1px dashed #cbd9ed;
-      border-radius: 17px;
-      padding: 30px;
-      color: var(--muted);
-      line-height: 1.6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 15px;
     }
 
-    .footer-note {
-      color: #9aa8bb;
-      font-size: 12px;
-      margin-top: 35px;
+    .concept-map h2 {
       text-align: center;
+      color: var(--navy);
+      margin-bottom: 18px;
     }
 
-    .export-toolbar { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; padding:12px; background:#f7faff; border:1px solid var(--border); border-radius:13px; }
-    .export-toolbar button { font-size:13px; padding:10px 13px; }
-    .concept-map { width:100%; margin-top:16px; padding:22px; background:#fff; border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); color:var(--navy); }
-    .concept-map h2 { text-align:center; color:var(--blue); margin-bottom:18px; }
-    .map-center { width:max-content; max-width:100%; margin:0 auto 22px; padding:14px 22px; border-radius:14px; background:var(--blue); color:white; font-weight:800; text-align:center; }
-    .map-branches { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
-    .map-branch { border:1px solid #cfe0fb; border-top:5px solid var(--blue); border-radius:13px; padding:13px; background:#f7faff; }
-    .map-branch h3 { color:var(--navy); font-size:15px; margin-bottom:9px; }
-    .map-branch ul { padding-left:19px; color:#405777; line-height:1.55; font-size:13px; }
-    .map-branch li { margin:5px 0; }
-    .export-paper { background:#fff; color:#17243a; padding:28px; font-family:Arial,sans-serif; line-height:1.55; }
-    .export-paper h1 { color:#12376c; font-size:24px; margin-bottom:18px; }
-    .export-paper h2 { color:#1769e0; font-size:18px; margin:18px 0 8px; }
-    .export-paper p { margin:7px 0; white-space:pre-wrap; }
-    .export-paper .doc-line { margin:5px 0; }
+    .concept-map h3 {
+      color: var(--blue);
+      margin: 15px 0 7px;
+    }
+
+    .concept-map ul {
+      padding-left: 22px;
+      line-height: 1.7;
+    }
+
+    /* RESPONSIVE */
 
     @media (max-width: 900px) {
       .hero {
         grid-template-columns: 1fr;
-        padding-top: 65px;
-      }
-
-      .hero-card {
-        max-width: 480px;
+        padding-top: 60px;
       }
 
       .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .app-layout {
+        grid-template-columns: 200px 1fr;
+      }
     }
 
     @media (max-width: 650px) {
       .landing-nav {
-        padding: 0 15px;
-      }
-
-      .landing-actions .secondary {
-        display: none;
+        padding: 0 16px;
       }
 
       .hero {
-        padding: 55px 20px 70px;
-      }
-
-      .hero p {
-        font-size: 16px;
+        padding: 45px 18px 70px;
       }
 
       .app-layout {
-        grid-template-columns: 1fr;
+        display: block;
       }
 
       .sidebar {
-        display: flex;
-        overflow-x: auto;
-        padding: 10px;
         border-right: 0;
         border-bottom: 1px solid var(--border);
-        gap: 5px;
+        padding: 12px;
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
       }
 
       .sidebar-label {
@@ -635,11 +601,10 @@
         width: auto;
         white-space: nowrap;
         margin: 0;
-        padding: 10px 12px;
       }
 
       .main-content {
-        padding: 22px 15px;
+        padding: 22px 16px;
       }
 
       .grid, .grid.two {
@@ -647,7 +612,7 @@
       }
 
       .topbar {
-        padding: 0 15px;
+        padding: 0 16px;
       }
 
       .user-chip {
@@ -655,34 +620,19 @@
       }
 
       .chat-messages {
-        height: 380px;
-        padding: 15px;
+        height: 55vh;
       }
 
       .chat-input-area {
         flex-direction: column;
       }
 
-      .chat-input-area .primary {
+      .chat-input-area button {
         width: 100%;
-      }
-
-      .auth-card {
-        padding: 27px 22px;
-      }
-
-      .profile-row {
-        flex-direction: column;
-        gap: 5px;
-      }
-
-      .profile-row strong {
-        text-align: left;
       }
     }
   </style>
 </head>
-
 <body>
 
   <!-- PAGINA INIZIALE -->
@@ -692,7 +642,6 @@
         <div class="brand-mark">L</div>
         LEARNIX
       </div>
-
       <div class="landing-actions">
         <button class="secondary" onclick="openAuth(false)">Accedi</button>
         <button class="primary" onclick="openAuth(true)">Inizia ora</button>
@@ -702,18 +651,12 @@
     <div class="hero">
       <div>
         <h1>Impara senza <span>limiti.</span></h1>
-        <p>
-          Un nuovo modo di studiare, insegnare e scoprire.
-          Con LEARNIX e LUMI, l'apprendimento diventa più semplice,
-          organizzato e accessibile.
-        </p>
-
+        <p>Un nuovo modo di studiare, insegnare e scoprire. Con LEARNIX e LUMI, l'apprendimento diventa più semplice, organizzato e accessibile.</p>
         <div class="hero-buttons">
           <button class="primary" onclick="openAuth(true)">Inizia ora</button>
           <button class="secondary" onclick="openAuth(false)">Ho già un account</button>
         </div>
       </div>
-
       <div class="hero-card">
         <div class="hero-sphere"></div>
         <h2>Ti presentiamo LUMI</h2>
@@ -731,26 +674,21 @@
       </div>
 
       <h1 id="auth-title">Accedi</h1>
-      <p class="auth-subtitle" id="auth-subtitle">
-        Bentornato! Accedi al tuo spazio LEARNIX.
-      </p>
+      <p class="auth-subtitle" id="auth-subtitle">Bentornato! Accedi al tuo spazio LEARNIX.</p>
 
       <form id="auth-form" onsubmit="handleAuth(event)">
         <div class="field hidden" id="name-field">
           <label for="auth-name">Nome</label>
           <input id="auth-name" type="text" autocomplete="given-name">
         </div>
-
         <div class="field">
           <label for="auth-email">Email</label>
           <input id="auth-email" type="email" required autocomplete="email">
         </div>
-
         <div class="field">
           <label for="auth-password">Password</label>
           <input id="auth-password" type="password" required minlength="6" autocomplete="current-password">
         </div>
-
         <button class="primary" id="auth-submit" type="submit">Accedi</button>
       </form>
 
@@ -758,9 +696,7 @@
         <span id="auth-switch-text">Non hai un account?</span>
         <button class="text-button" id="auth-switch-button" onclick="toggleAuth()">Registrati</button>
       </div>
-
       <p class="status-message" id="auth-status" aria-live="polite"></p>
-
       <div style="text-align:center;margin-top:18px">
         <button class="text-button" onclick="showLanding()">← Torna alla pagina iniziale</button>
       </div>
@@ -774,7 +710,6 @@
         <div class="brand-mark">L</div>
         LEARNIX
       </div>
-
       <div class="topbar-right">
         <span class="user-chip" id="top-user">Il tuo spazio</span>
         <button class="secondary" onclick="showPanel('profile')">Profilo</button>
@@ -808,9 +743,7 @@
         <!-- STUDENTE HOME -->
         <section id="student-home" class="panel">
           <h1 class="welcome">Benvenuto in LEARNIX!</h1>
-          <p class="page-description">
-            Il tuo spazio per imparare, esercitarti e scoprire nuove cose.
-          </p>
+          <p class="page-description">Il tuo spazio per imparare, esercitarti e scoprire nuove cose.</p>
 
           <div class="grid">
             <div class="card">
@@ -819,14 +752,12 @@
               <p>Fai domande, chiedi spiegazioni e approfondisci gli argomenti.</p>
               <button class="primary" onclick="showPanel('student-lumi')">Apri LUMI</button>
             </div>
-
             <div class="card">
               <div class="card-icon">📝</div>
               <h3>Quiz</h3>
               <p>Allenati con domande e verifiche sugli argomenti che stai studiando.</p>
               <button class="secondary" onclick="showPanel('student-quiz')">Inizia</button>
             </div>
-
             <div class="card">
               <div class="card-icon">📊</div>
               <h3>Le mie attività</h3>
@@ -848,11 +779,8 @@
 
           <div class="chat-box">
             <div class="chat-messages" id="student-messages">
-              <div class="chat-message lumi">
-                Ciao! Sono LUMI 💙 Dimmi cosa stai studiando e ti aiuterò a capirlo passo dopo passo.
-              </div>
+              <div class="chat-message lumi">Ciao! Sono LUMI 💙 Dimmi cosa stai studiando e ti aiuterò a capirlo passo dopo passo.</div>
             </div>
-
             <div class="chat-input-area">
               <textarea id="student-input" placeholder="Scrivi qui la tua domanda..." onkeydown="handleChatKey(event,'student')"></textarea>
               <button class="primary" id="student-send" onclick="sendMessage('student')">Invia ➤</button>
@@ -864,28 +792,20 @@
         <!-- STUDENTE QUIZ -->
         <section id="student-quiz" class="panel hidden">
           <h1 class="welcome">I tuoi quiz</h1>
-          <p class="page-description">
-            Scegli un argomento e chiedi a LUMI di preparare un quiz per esercitarti.
-          </p>
+          <p class="page-description">Scegli un argomento e chiedi a LUMI di preparare un quiz per esercitarti.</p>
 
           <div class="card" style="max-width:700px">
             <div class="card-icon">📝</div>
             <h3>Crea un quiz con LUMI</h3>
-            <p>
-              Scrivi la materia e l'argomento. LUMI preparerà delle domande
-              adatte al livello che indicherai.
-            </p>
-
+            <p>Scrivi la materia e l'argomento. LUMI preparerà delle domande adatte al livello che indicherai.</p>
             <div class="field">
               <label for="quiz-topic">Materia e argomento</label>
               <input id="quiz-topic" placeholder="Es. Scienze: il sistema solare">
             </div>
-
             <div class="field">
               <label for="quiz-level">Classe o livello</label>
               <input id="quiz-level" placeholder="Es. Seconda media">
             </div>
-
             <button class="primary" onclick="createStudentQuiz()">Prepara il quiz</button>
           </div>
         </section>
@@ -893,9 +813,7 @@
         <!-- STUDENTE ATTIVITA -->
         <section id="student-progress" class="panel hidden">
           <h1 class="welcome">Le mie attività</h1>
-          <p class="page-description">
-            Qui trovi un riepilogo delle attività svolte in questa sessione.
-          </p>
+          <p class="page-description">Qui trovi un riepilogo delle attività svolte in questa sessione.</p>
 
           <div class="grid two">
             <div class="card">
@@ -909,20 +827,15 @@
               <p id="student-quiz-count">0</p>
             </div>
           </div>
-
           <div class="task-box">
-            Questo riepilogo è locale e riguarda la sessione del browser.
-            Non rappresenta una valutazione scolastica o una misurazione
-            automatica dei tuoi risultati.
+            Questo riepilogo è locale e riguarda la sessione del browser. Non rappresenta una valutazione scolastica o una misurazione automatica dei tuoi risultati.
           </div>
         </section>
 
         <!-- PROFESSORE HOME -->
         <section id="teacher-home" class="panel hidden">
           <h1 class="welcome">Area Professore</h1>
-          <p class="page-description">
-            Prepara lezioni, verifiche e materiali didattici con il supporto di LUMI.
-          </p>
+          <p class="page-description">Prepara lezioni, verifiche e materiali didattici con il supporto di LUMI.</p>
 
           <div class="grid">
             <div class="card">
@@ -931,14 +844,12 @@
               <p>Chiedi aiuto per organizzare lezioni e attività didattiche.</p>
               <button class="primary" onclick="showPanel('teacher-lumi')">Apri LUMI</button>
             </div>
-
             <div class="card">
               <div class="card-icon">📝</div>
               <h3>Verifiche</h3>
               <p>Prepara domande, esercizi e verifiche per la classe.</p>
               <button class="secondary" onclick="startTeacherTask('quiz')">Crea verifica</button>
             </div>
-
             <div class="card">
               <div class="card-icon">🧠</div>
               <h3>Mappe concettuali</h3>
@@ -954,7 +865,6 @@
               <p>Crea schede didattiche, attività e materiali testuali.</p>
               <button class="secondary" onclick="startTeacherTask('document')">Crea documento</button>
             </div>
-
             <div class="card">
               <div class="card-icon">💡</div>
               <h3>Spiegazioni</h3>
@@ -976,12 +886,8 @@
 
           <div class="chat-box">
             <div class="chat-messages" id="teacher-messages">
-              <div class="chat-message lumi">
-                Ciao Professore! 💙 Posso aiutarti a preparare lezioni,
-                verifiche, mappe concettuali e materiali didattici.
-              </div>
+              <div class="chat-message lumi">Ciao Professore! 💙 Posso aiutarti a preparare lezioni, verifiche, mappe concettuali e materiali didattici.</div>
             </div>
-
             <div class="chat-input-area">
               <textarea id="teacher-input" placeholder="Descrivi cosa vuoi preparare..." onkeydown="handleChatKey(event,'teacher')"></textarea>
               <button class="primary" id="teacher-send" onclick="sendMessage('teacher')">Invia ➤</button>
@@ -993,9 +899,7 @@
         <!-- MATERIALI PROFESSORE -->
         <section id="teacher-materials" class="panel hidden">
           <h1 class="welcome">Materiali didattici</h1>
-          <p class="page-description">
-            Scegli cosa vuoi preparare: LUMI ti aiuterà a sviluppare il contenuto.
-          </p>
+          <p class="page-description">Scegli cosa vuoi preparare: LUMI ti aiuterà a sviluppare il contenuto.</p>
 
           <div class="grid two">
             <div class="card">
@@ -1004,21 +908,18 @@
               <p>Domande a risposta multipla, aperta e vero o falso.</p>
               <button class="primary" onclick="startTeacherTask('quiz')">Crea verifica</button>
             </div>
-
             <div class="card">
               <div class="card-icon">🧠</div>
               <h3>Mappe concettuali</h3>
               <p>Strutture ordinate con concetti principali e collegamenti.</p>
               <button class="primary" onclick="startTeacherTask('map')">Crea mappa</button>
             </div>
-
             <div class="card">
               <div class="card-icon">📄</div>
               <h3>Documenti</h3>
               <p>Schede, consegne, esercizi e materiali per gli studenti.</p>
               <button class="primary" onclick="startTeacherTask('document')">Crea documento</button>
             </div>
-
             <div class="card">
               <div class="card-icon">💡</div>
               <h3>Spiegazioni</h3>
@@ -1026,10 +927,7 @@
               <button class="primary" onclick="startTeacherTask('explanation')">Crea spiegazione</button>
             </div>
           </div>
-
-          <div class="task-box">
-            Dopo la generazione puoi esportare i materiali in PDF o Word. Le mappe concettuali vengono anche mostrate in forma grafica.
-          </div>
+          <div class="task-box">Dopo la generazione puoi esportare i materiali in PDF o Word. Le mappe concettuali vengono anche mostrate in forma grafica.</div>
         </section>
 
         <!-- PROFILO -->
@@ -1050,7 +948,6 @@
               <span>Ruolo</span>
               <strong id="profile-role">—</strong>
             </div>
-
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
               <button class="secondary" onclick="changeRole()">Cambia ruolo</button>
               <button class="danger" onclick="logout()">Esci dall'account</button>
@@ -1062,716 +959,1123 @@
       </main>
     </div>
   </section>
+<script>
+/* ============================
+   CONFIGURAZIONE
+============================ */
 
-  <script>
-    /* CONFIGURAZIONE */
-    const SUPABASE_URL = "https://husvnazzhyrzjfmrfely.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
-    const LUMI_WORKER_URL = "https://learnix-lumi.matteosestito27.workers.dev/";
+const SUPABASE_URL = "https://husvnazzhyrzjfmrfely.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
+const LUMI_WORKER_URL = "https://learnix-lumi.matteosestito27.workers.dev/";
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-    let currentUser = null;
-    let currentRole = null;
-    let isRegister = false;
-    let authBusy = false;
-    let activeTeacherTask = null;
-    let lastTeacherMaterial = "";
-    let lastTeacherMap = null;
+let currentUser = null;
+let currentRole = null;
+let isRegister = false;
+let authBusy = false;
+let activeTeacherTask = null;
+let lastTeacherMaterial = "";
 
-    const chatHistory = {
-      student: [],
-      teacher: []
-    };
+const chatHistory = {
+  student: [],
+  teacher: []
+};
 
-    const activity = {
-      studentMessages: 0,
-      studentQuizzes: 0
-    };
+const activity = {
+  studentMessages: 0,
+  studentQuizzes: 0
+};
 
-    const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-    /* NAVIGAZIONE */
 
-    function showLanding() {
-      $("landing").classList.remove("hidden");
-      $("auth").classList.add("hidden");
-      $("app").classList.add("hidden");
-    }
+/* ============================
+   NAVIGAZIONE
+============================ */
 
-    function openAuth(register = false) {
-      isRegister = register;
-      updateAuthView();
-      $("landing").classList.add("hidden");
-      $("app").classList.add("hidden");
-      $("auth").classList.remove("hidden");
-      $("auth-status").textContent = "";
-    }
+function showLanding() {
+  $("landing").classList.remove("hidden");
+  $("auth").classList.add("hidden");
+  $("app").classList.add("hidden");
+}
 
-    function updateAuthView() {
-      $("auth-title").textContent = isRegister ? "Crea il tuo account" : "Accedi";
-      $("auth-subtitle").textContent = isRegister
-        ? "Registrati per entrare nel mondo LEARNIX."
-        : "Bentornato! Accedi al tuo spazio LEARNIX.";
+function openAuth(register = false) {
+  isRegister = register;
+  updateAuthView();
 
-      $("name-field").classList.toggle("hidden", !isRegister);
-      $("auth-name").required = isRegister;
-      $("auth-submit").textContent = isRegister ? "Registrati" : "Accedi";
-      $("auth-switch-text").textContent = isRegister
-        ? "Hai già un account?"
-        : "Non hai un account?";
+  $("landing").classList.add("hidden");
+  $("app").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+  $("auth-status").textContent = "";
+}
 
-      $("auth-switch-button").textContent = isRegister
-        ? "Accedi"
-        : "Registrati";
+function updateAuthView() {
+  $("auth-title").textContent = isRegister
+    ? "Crea il tuo account"
+    : "Accedi";
 
-      $("auth-password").autocomplete = isRegister
-        ? "new-password"
-        : "current-password";
-    }
+  $("auth-subtitle").textContent = isRegister
+    ? "Registrati per entrare nel mondo LEARNIX."
+    : "Bentornato! Accedi al tuo spazio LEARNIX.";
 
-    function toggleAuth() {
-      isRegister = !isRegister;
-      $("auth-status").textContent = "";
-      updateAuthView();
-    }
+  $("name-field").classList.toggle("hidden", !isRegister);
+  $("auth-name").required = isRegister;
+  $("auth-submit").textContent = isRegister ? "Registrati" : "Accedi";
 
-    async function handleAuth(event) {
-      event.preventDefault();
+  $("auth-switch-text").textContent = isRegister
+    ? "Hai già un account?"
+    : "Non hai un account?";
 
-      if (authBusy) return;
-      authBusy = true;
+  $("auth-switch-button").textContent = isRegister
+    ? "Accedi"
+    : "Registrati";
 
-      const button = $("auth-submit");
-      const originalText = button.textContent;
-      button.disabled = true;
-      button.textContent = "Attendi...";
-      $("auth-status").textContent = "";
+  $("auth-password").autocomplete = isRegister
+    ? "new-password"
+    : "current-password";
+}
 
-      const email = $("auth-email").value.trim();
-      const password = $("auth-password").value;
-      const name = $("auth-name").value.trim();
+function toggleAuth() {
+  isRegister = !isRegister;
+  $("auth-status").textContent = "";
+  updateAuthView();
+}
 
-      try {
-        if (isRegister) {
-          const { data, error } = await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                name: name
-              }
-            }
-          });
 
-          if (error) throw error;
+/* ============================
+   AUTENTICAZIONE SUPABASE
+============================ */
 
-          if (data.session) {
-            currentUser = data.user;
-            await loadUserArea();
-          } else {
-            $("auth-status").textContent =
-              "Registrazione completata! Controlla la tua email per confermare l'account, poi accedi.";
-          }
-        } else {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
+async function handleAuth(event) {
+  event.preventDefault();
 
-          if (error) throw error;
+  if (authBusy) return;
 
-          currentUser = data.user;
-          await loadUserArea();
+  authBusy = true;
+
+  const button = $("auth-submit");
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Attendi...";
+  $("auth-status").textContent = "";
+
+  const email = $("auth-email").value.trim();
+  const password = $("auth-password").value;
+  const name = $("auth-name").value.trim();
+
+  try {
+    if (isRegister) {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name }
         }
-      } catch (error) {
-        console.error("Errore autenticazione:", error);
-        $("auth-status").textContent = readableAuthError(error);
-      } finally {
-        authBusy = false;
-        button.disabled = false;
-        button.textContent = originalText;
-      }
-    }
+      });
 
-    function readableAuthError(error) {
-      const message = (error && error.message) ? error.message : "";
+      if (error) throw error;
 
-      if (message.toLowerCase().includes("invalid login credentials")) {
-        return "Email o password non corretti.";
+      if (data.session) {
+        currentUser = data.user;
+        await loadUserArea();
+      } else {
+        $("auth-status").textContent =
+          "Registrazione completata! Controlla la tua email per confermare l'account, poi accedi.";
       }
 
-      if (message.toLowerCase().includes("already registered")) {
-        return "Questa email è già registrata. Prova ad accedere.";
-      }
+    } else {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
-      if (message.toLowerCase().includes("password")) {
-        return "Controlla la password: deve contenere almeno 6 caratteri.";
-      }
-
-      return message || "Si è verificato un errore. Riprova.";
-    }
-
-    /* ACCOUNT E RUOLO */
-
-    async function loadUserArea() {
-      const { data, error } = await supabaseClient.auth.getUser();
       if (error) throw error;
 
       currentUser = data.user;
-
-      if (!currentUser) {
-        showLanding();
-        return;
-      }
-
-      const metadata = currentUser.user_metadata || {};
-      currentRole = metadata.role || null;
-
-      if (!currentRole) {
-        showRoleSelection();
-      } else {
-        setupDashboard();
-      }
+      await loadUserArea();
     }
 
-    function showRoleSelection() {
-      $("landing").classList.add("hidden");
-      $("auth").classList.add("hidden");
-      $("app").classList.remove("hidden");
+  } catch (error) {
+    console.error(error);
+    $("auth-status").textContent =
+      error.message || "Si è verificato un errore durante l'accesso.";
 
-      $("student-menu").classList.add("hidden");
-      $("teacher-menu").classList.add("hidden");
+  } finally {
+    authBusy = false;
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
 
-      document.querySelectorAll(".panel").forEach(panel => {
-        panel.classList.add("hidden");
-      });
 
-      const main = $("student-home");
-      main.classList.remove("hidden");
-      main.innerHTML = `
-        <h1 class="welcome">Benvenuto in LEARNIX!</h1>
-        <p class="page-description">Prima di iniziare, scegli come vuoi utilizzare la piattaforma.</p>
-        <div class="grid two">
-          <div class="card">
-            <div class="card-icon">🎓</div>
-            <h3>Sono uno studente</h3>
-            <p>Voglio imparare, studiare e allenarmi con LUMI.</p>
-            <button class="primary" onclick="saveRole('student')">Continua come studente</button>
-          </div>
-          <div class="card">
-            <div class="card-icon">👩‍🏫</div>
-            <h3>Sono un professore</h3>
-            <p>Voglio preparare lezioni, verifiche e materiali.</p>
-            <button class="primary" onclick="saveRole('teacher')">Continua come professore</button>
-          </div>
-        </div>
-      `;
+/* ============================
+   CARICAMENTO UTENTE E RUOLO
+============================ */
+
+async function loadUserArea() {
+  if (!currentUser) return;
+
+  const savedRole = localStorage.getItem(
+    "learnix_role_" + currentUser.id
+  );
+
+  if (savedRole === "student" || savedRole === "teacher") {
+    currentRole = savedRole;
+    openApp();
+    return;
+  }
+
+  chooseRole();
+}
+
+function chooseRole() {
+  const choice = prompt(
+    "Benvenuto in LEARNIX!\n\n" +
+    "Scrivi STUDENTE per entrare nell'area studente.\n" +
+    "Scrivi PROFESSORE per entrare nell'area professore."
+  );
+
+  if (!choice) {
+    $("auth").classList.add("hidden");
+    $("app").classList.add("hidden");
+    $("landing").classList.remove("hidden");
+    return;
+  }
+
+  const value = choice.trim().toLowerCase();
+
+  if (
+    value === "studente" ||
+    value === "student"
+  ) {
+    saveRole("student");
+
+  } else if (
+    value === "professore" ||
+    value === "professor" ||
+    value === "teacher"
+  ) {
+    saveRole("teacher");
+
+  } else {
+    alert("Ruolo non riconosciuto. Riprova.");
+    chooseRole();
+  }
+}
+
+function saveRole(role) {
+  currentRole = role;
+
+  if (currentUser) {
+    localStorage.setItem(
+      "learnix_role_" + currentUser.id,
+      role
+    );
+  }
+
+  openApp();
+}
+
+function changeRole() {
+  if (!confirm("Vuoi cambiare area di LEARNIX?")) return;
+
+  chooseRole();
+}
+
+function openApp() {
+  $("landing").classList.add("hidden");
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  const metadataName =
+    currentUser.user_metadata?.name || "";
+
+  const emailName =
+    currentUser.email?.split("@")[0] || "Utente";
+
+  const displayName = metadataName || emailName;
+
+  $("top-user").textContent = displayName;
+
+  $("profile-name").textContent = displayName;
+  $("profile-email").textContent = currentUser.email || "—";
+  $("profile-role").textContent =
+    currentRole === "teacher" ? "Professore" : "Studente";
+
+  $("student-menu").classList.toggle(
+    "hidden",
+    currentRole !== "student"
+  );
+
+  $("teacher-menu").classList.toggle(
+    "hidden",
+    currentRole !== "teacher"
+  );
+
+  if (currentRole === "teacher") {
+    showPanel("teacher-home");
+  } else {
+    showPanel("student-home");
+  }
+}
+
+async function logout() {
+  const confirmed = confirm("Vuoi uscire dal tuo account?");
+  if (!confirmed) return;
+
+  try {
+    await supabaseClient.auth.signOut();
+  } catch (error) {
+    console.error(error);
+  }
+
+  currentUser = null;
+  currentRole = null;
+  activeTeacherTask = null;
+
+  chatHistory.student = [];
+  chatHistory.teacher = [];
+
+  showLanding();
+}
+
+
+/* ============================
+   CONTROLLO SESSIONE
+============================ */
+
+async function checkExistingSession() {
+  try {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+      currentUser = data.session.user;
+      await loadUserArea();
     }
 
-    async function saveRole(role) {
-      if (!currentUser) return;
+  } catch (error) {
+    console.error(
+      "Errore nel controllo della sessione:",
+      error
+    );
+  }
+}
 
-      try {
-        const { data, error } = await supabaseClient.auth.updateUser({
-          data: { role: role }
-        });
-
-        if (error) throw error;
-
-        currentUser = data.user;
-        currentRole = role;
-        setupDashboard();
-      } catch (error) {
-        console.error(error);
-        alert("Non è stato possibile salvare il ruolo. Riprova.");
-      }
-    }
-
-    async function changeRole() {
-      const newRole = currentRole === "student" ? "teacher" : "student";
-
-      const confirmed = confirm(
-        "Vuoi passare all'area " +
-        (newRole === "student" ? "Studente" : "Professore") +
-        "?"
-      );
-
-      if (!confirmed) return;
-
-      await saveRole(newRole);
-    }
-
-    function setupDashboard() {
-      if (!currentUser || !currentRole) return;
-
-      $("landing").classList.add("hidden");
-      $("auth").classList.add("hidden");
-      $("app").classList.remove("hidden");
-
-      $("student-menu").classList.toggle("hidden", currentRole !== "student");
-      $("teacher-menu").classList.toggle("hidden", currentRole !== "teacher");
-
-      const name =
-        currentUser.user_metadata?.name ||
-        currentUser.email?.split("@")[0] ||
-        "Utente";
-
-      $("top-user").textContent =
-        name + " · " + (currentRole === "student" ? "Studente" : "Professore");
-
-      $("profile-name").textContent = name;
-      $("profile-email").textContent = currentUser.email || "—";
-      $("profile-role").textContent =
-        currentRole === "student" ? "Studente" : "Professore";
-
-      if (currentRole === "student") {
-        showPanel("student-home");
-      } else {
-        showPanel("teacher-home");
-      }
-    }
-
-    async function logout() {
-      const { error } = await supabaseClient.auth.signOut();
-
-      if (error) {
-        alert("Non è stato possibile uscire dall'account.");
-        return;
-      }
-
+supabaseClient.auth.onAuthStateChange(
+  async (event, session) => {
+    if (event === "SIGNED_OUT") {
       currentUser = null;
       currentRole = null;
-      chatHistory.student = [];
-      chatHistory.teacher = [];
       showLanding();
     }
+  }
+);
 
-    /* PANNELLI */
 
-    function showPanel(panelId, clickedButton) {
-      if (panelId.startsWith("student-") && currentRole !== "student") return;
+/* ============================
+   PANNELLI
+============================ */
+
+function showPanel(panelId, clickedButton) {
+  if (
+    panelId.startsWith("student-") &&
+    currentRole !== "student"
+  ) return;
+
+  if (
+    panelId.startsWith("teacher-") &&
+    currentRole !== "teacher"
+  ) return;
+
+  document.querySelectorAll(".panel").forEach(panel => {
+    panel.classList.add("hidden");
+  });
+
+  const panel = $(panelId);
+
+  if (panel) {
+    panel.classList.remove("hidden");
+  }
+
+  document.querySelectorAll(".nav-button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  if (clickedButton) {
+    clickedButton.classList.add("active");
+  } else {
+    document.querySelectorAll(".nav-button").forEach(button => {
       if (
-        (panelId.startsWith("teacher-")) &&
-        currentRole !== "teacher"
-      ) return;
-
-      document.querySelectorAll(".panel").forEach(panel => {
-        panel.classList.add("hidden");
-      });
-
-      const panel = $(panelId);
-      if (panel) panel.classList.remove("hidden");
-
-      document.querySelectorAll(".nav-button").forEach(button => {
-        button.classList.remove("active");
-      });
-
-      if (clickedButton) {
-        clickedButton.classList.add("active");
-      } else {
-        document.querySelectorAll(".nav-button").forEach(button => {
-          if (button.getAttribute("onclick")?.includes("'" + panelId + "'")) {
-            button.classList.add("active");
-          }
-        });
-      }
-
-      updateActivityDisplay();
-    }
-
-    /* CHAT LUMI */
-
-    function addChatMessage(container, text, type) {
-      const message = document.createElement("div");
-      message.className = "chat-message " + type;
-      message.textContent = text;
-      container.appendChild(message);
-      container.scrollTop = container.scrollHeight;
-      return message;
-    }
-
-    function handleChatKey(event, role) {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage(role);
-      }
-    }
-
-    function safeFileName(value) {
-      return (value || "materiale-learnix").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-zA-Z0-9-_ ]/g, "").trim().replace(/\s+/g, "-").slice(0,55) || "materiale-learnix";
-    }
-
-    function materialTitle(text) {
-      const first = (text || "").split("\n").map(x => x.trim()).find(x => x.length > 3);
-      return (first || "Materiale didattico LEARNIX").replace(/^#+\s*/, "").slice(0,90);
-    }
-
-    function buildPrintableMaterial(title, text) {
-      const root = document.createElement("div");
-      root.className = "export-paper";
-      const h1 = document.createElement("h1");
-      h1.textContent = title;
-      root.appendChild(h1);
-      (text || "").split(/\r?\n/).forEach(line => {
-        const clean = line.trim();
-        if (!clean) return;
-        let el;
-        if (/^#{1,3}\s/.test(clean)) {
-          el = document.createElement(clean.startsWith("###") ? "h3" : "h2");
-          el.textContent = clean.replace(/^#+\s*/, "");
-        } else if (/^(?:[-*•]|\d+[.)])\s/.test(clean)) {
-          el = document.createElement("p");
-          el.className = "doc-line";
-          el.textContent = clean;
-        } else {
-          el = document.createElement("p");
-          el.textContent = clean;
-        }
-        root.appendChild(el);
-      });
-      const footer = document.createElement("p");
-      footer.style.cssText = "margin-top:28px;color:#718096;font-size:10px;text-align:center";
-      footer.textContent = "LEARNIX · Materiale didattico";
-      root.appendChild(footer);
-      return root;
-    }
-
-    async function downloadMaterialPDF(text, title, element = null) {
-      if (typeof html2pdf === "undefined") {
-        alert("La libreria PDF non è stata caricata. Controlla la connessione e ricarica la pagina.");
-        return;
-      }
-      const paper = element || buildPrintableMaterial(title, text);
-      const options = {
-        margin: [12, 12, 14, 12],
-        filename: safeFileName(title) + ".pdf",
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"] }
-      };
-      await html2pdf().set(options).from(paper).save();
-    }
-
-    async function downloadMaterialWord(text, title) {
-      if (!window.docx) {
-        alert("La libreria Word non è stata caricata. Controlla la connessione e ricarica la pagina.");
-        return;
-      }
-      const { Document, Packer, Paragraph, TextRun, HeadingLevel } = window.docx;
-      const paragraphs = [new Paragraph({ text: title, heading: HeadingLevel.TITLE, spacing: { after: 260 } })];
-      (text || "").split(/\r?\n/).forEach(line => {
-        const clean = line.trim();
-        if (!clean) { paragraphs.push(new Paragraph({ text: "" })); return; }
-        if (/^#{1,3}\s/.test(clean)) {
-          paragraphs.push(new Paragraph({ text: clean.replace(/^#+\s*/, ""), heading: clean.startsWith("###") ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_1, spacing: { before: 180, after: 100 } }));
-        } else {
-          paragraphs.push(new Paragraph({ children: [new TextRun(clean)], spacing: { after: 80 }, bullet: /^[-*•]\s/.test(clean) ? { indent: 360 } : undefined }));
-        }
-      });
-      paragraphs.push(new Paragraph({ text: "LEARNIX · Materiale didattico", spacing: { before: 300 } }));
-      const doc = new Document({ sections: [{ properties: {}, children: paragraphs }] });
-      const blob = await Packer.toBlob(doc);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = safeFileName(title) + ".docx";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    function parseConceptMap(text) {
-      const lines = (text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-      let central = "Argomento principale";
-      const branches = [];
-      let current = null;
-      for (const raw of lines) {
-        const line = raw.replace(/^```.*$/g, "").trim();
-        if (!line) continue;
-        if (/^(concetto centrale|tema centrale|argomento|titolo)\s*[:\-]/i.test(line)) {
-          central = line.replace(/^[^:\-]+[:\-]\s*/, "").replace(/^\*\*|\*\*$/g, "");
-          continue;
-        }
-        const heading = line.match(/^#{1,3}\s+(.+)/) || line.match(/^\*\*(.{2,90})\*\*:?$/);
-        const bullet = line.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
-        if (heading) {
-          current = { title: heading[1].replace(/\*\*/g, ""), items: [] };
-          branches.push(current);
-        } else if (bullet) {
-          const item = bullet[1].replace(/\*\*/g, "");
-          if (!current) { current = { title: "Concetti principali", items: [] }; branches.push(current); }
-          current.items.push(item);
-        } else if (line.length < 85 && branches.length < 8 && !/[.!?]$/.test(line)) {
-          current = { title: line.replace(/\*\*/g, ""), items: [] };
-          branches.push(current);
-        } else {
-          if (!current) { current = { title: "Informazioni", items: [] }; branches.push(current); }
-          current.items.push(line.replace(/\*\*/g, ""));
-        }
-      }
-      if (!branches.length) {
-        const chunks = (text || "").split(/\n+/).map(x => x.replace(/^[-*•]\s*/, "").trim()).filter(Boolean);
-        chunks.slice(1).forEach((item, i) => branches.push({ title: "Idea " + (i + 1), items: [item] }));
-        if (chunks[0]) central = chunks[0];
-      }
-      return { central, branches: branches.slice(0, 10).map(b => ({ title: b.title, items: b.items.slice(0, 8) })) };
-    }
-
-    function createConceptMapElement(map) {
-      const root = document.createElement("div");
-      root.className = "concept-map";
-      const title = document.createElement("h2"); title.textContent = "Mappa concettuale"; root.appendChild(title);
-      const center = document.createElement("div"); center.className = "map-center"; center.textContent = map.central; root.appendChild(center);
-      const grid = document.createElement("div"); grid.className = "map-branches";
-      map.branches.forEach(branch => {
-        const card = document.createElement("section"); card.className = "map-branch";
-        const h = document.createElement("h3"); h.textContent = branch.title; card.appendChild(h);
-        if (branch.items.length) {
-          const ul = document.createElement("ul");
-          branch.items.forEach(item => { const li = document.createElement("li"); li.textContent = item; ul.appendChild(li); });
-          card.appendChild(ul);
-        }
-        grid.appendChild(card);
-      });
-      root.appendChild(grid);
-      return root;
-    }
-
-    function addTeacherExports(reply, text, isMap) {
-      lastTeacherMaterial = text;
-      const title = materialTitle(text);
-      if (isMap) {
-        lastTeacherMap = parseConceptMap(text);
-        const mapElement = createConceptMapElement(lastTeacherMap);
-        reply.appendChild(mapElement);
-        const mapPDF = document.createElement("button");
-        mapPDF.className = "secondary"; mapPDF.textContent = "⬇ Scarica mappa PDF";
-        mapPDF.onclick = () => downloadMaterialPDF("", "Mappa-concettuale-" + safeFileName(lastTeacherMap.central), mapElement);
-        const mapWord = document.createElement("button");
-        mapWord.className = "secondary"; mapWord.textContent = "⬇ Scarica mappa Word";
-        mapWord.onclick = () => downloadMaterialWord(lastTeacherMap.central + "\n\n" + lastTeacherMap.branches.map(b => b.title + "\n" + b.items.map(i => "• " + i).join("\n")).join("\n\n"), "Mappa-concettuale-" + safeFileName(lastTeacherMap.central));
-        const bar = document.createElement("div"); bar.className = "export-toolbar"; bar.append(mapPDF, mapWord); reply.appendChild(bar);
-      } else {
-        const bar = document.createElement("div"); bar.className = "export-toolbar";
-        const pdf = document.createElement("button"); pdf.className = "secondary"; pdf.textContent = "⬇ Scarica PDF";
-        pdf.onclick = () => downloadMaterialPDF(text, title);
-        const word = document.createElement("button"); word.className = "secondary"; word.textContent = "⬇ Scarica Word";
-        word.onclick = () => downloadMaterialWord(text, title);
-        bar.append(pdf, word); reply.appendChild(bar);
-      }
-    }
-
-    async function sendMessage(role) {
-      if (role !== "student" && role !== "teacher") return;
-
-      const input = $(role + "-input");
-      const messages = $(role + "-messages");
-      const sendButton = $(role + "-send");
-      const text = input.value.trim();
-
-      if (!text || sendButton.disabled) return;
-
-      addChatMessage(messages, text, "user");
-      input.value = "";
-
-      const reply = addChatMessage(
-        messages,
-        "LUMI sta preparando una risposta... 💙",
-        "lumi"
-      );
-
-      sendButton.disabled = true;
-      sendButton.textContent = "Attendi...";
-
-      const taskRules = {
-        quiz: "Crea una verifica completa e pronta da stampare. Inserisci titolo, materia, classe, nome e data, istruzioni, domande numerate e varie, punteggio accanto a ogni domanda, totale dei punti e criteri di valutazione. Alla fine aggiungi una sezione separata intitolata SOLUZIONI PER IL DOCENTE con risposte corrette e criteri. Non inventare dati mancanti: chiedili prima.",
-        map: "Crea una mappa concettuale strutturata e leggibile. Indica chiaramente 'Concetto centrale: ...', poi usa titoli brevi per ogni ramo principale e punti elenco per sotto-concetti e collegamenti. Usa parole-legame e relazioni corrette. Se mancano argomento, classe o materia, chiedili prima.",
-        document: "Crea un documento didattico completo e pronto all'uso, con titolo, destinatari, obiettivi, istruzioni, contenuti, attività, esercizi e spazio per le risposte. Se mancano informazioni essenziali, chiedile prima.",
-        explanation: "Prepara una lezione completa e accurata con titolo, destinatari, obiettivi, introduzione, spiegazione progressiva, esempi, riepilogo, verifica finale e soluzioni per il docente in sezione separata. Controlla l'accuratezza dei fatti. Se mancano dati essenziali, chiedili prima."
-      };
-      const userPrompt = role === "teacher"
-        ? "Agisci come assistente didattico professionale. Rispondi in italiano, con precisione e organizzazione. Se la richiesta è per un materiale, produci il contenuto completo e pronto da usare, non una descrizione del procedimento. " + (activeTeacherTask ? taskRules[activeTeacherTask] + " " : "") + "Richiesta: " + text
-        : "Agisci come tutor didattico. Spiega in modo chiaro, adatto a uno studente, con esempi quando utili. Aiutami a capire senza fare tutto al posto mio: " + text;
-
-      chatHistory[role].push({
-        role: "user",
-        content: userPrompt
-      });
-
-      if (chatHistory[role].length > 20) {
-        chatHistory[role] = chatHistory[role].slice(-20);
-      }
-
-      try {
-        const response = await fetch(LUMI_WORKER_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            messages: chatHistory[role]
-          })
-        });
-
-        if (!response.ok) {
-          throw new Error("Il servizio AI non è disponibile. Codice: " + response.status);
-        }
-
-        const data = await response.json();
-
-        if (!data.response || typeof data.response !== "string") {
-          throw new Error("LUMI non ha restituito una risposta valida.");
-        }
-
-        reply.textContent = data.response;
-
-        if (role === "teacher" && activeTeacherTask && data.response.length > 450) {
-          const isMap = activeTeacherTask === "map";
-          addTeacherExports(reply, data.response, isMap);
-          activeTeacherTask = null;
-        }
-
-        chatHistory[role].push({
-          role: "assistant",
-          content: data.response
-        });
-
-        if (role === "student") {
-          activity.studentMessages++;
-        }
-
-      } catch (error) {
-        console.error("Errore LUMI:", error);
-
-        reply.textContent =
-          "Mi dispiace, al momento non riesco a rispondere. 💙\n\n" +
-          "Controlla la connessione e riprova tra poco.";
-
-        chatHistory[role].pop();
-      } finally {
-        sendButton.disabled = false;
-        sendButton.textContent = "Invia ➤";
-        messages.scrollTop = messages.scrollHeight;
-        updateActivityDisplay();
-      }
-    }
-
-    /* QUIZ STUDENTE */
-
-    function createStudentQuiz() {
-      const topic = $("quiz-topic").value.trim();
-      const level = $("quiz-level").value.trim();
-
-      if (!topic) {
-        alert("Scrivi prima la materia e l'argomento.");
-        return;
-      }
-
-      activity.studentQuizzes++;
-
-      const prompt =
-        "Preparami un quiz di studio su: " + topic +
-        ". Livello scolastico: " + (level || "da concordare") +
-        ". Crea 10 domande varie, con 4 alternative per le domande a scelta multipla. " +
-        "Non mostrare subito le risposte corrette: proponi una domanda alla volta, " +
-        "aspetta la mia risposta e poi dimmi se è corretta, spiegando il motivo. " +
-        "Alla fine fammi un riepilogo dei risultati.";
-
-      showPanel("student-lumi");
-      $("student-input").value = prompt;
-      $("student-input").focus();
-      updateActivityDisplay();
-    }
-
-    /* STRUMENTI PROFESSORE */
-
-    function startTeacherTask(type) {
-      const prompts = {
-        quiz:
-          "Aiutami a preparare una verifica. Prima chiedimi materia, classe, argomento e durata. Poi crea una verifica ordinata con domande di diverso tipo, punteggi e soluzioni in una sezione separata.",
-
-        map:
-          "Voglio creare una mappa concettuale grafica. Prima chiedimi materia, classe e argomento. Dopo le mie risposte, restituisci un concetto centrale, 4-7 rami principali e sotto-concetti con parole-legame, usando titoli brevi e punti elenco ben distinti.",
-
-        document:
-          "Aiutami a creare un documento didattico. Prima chiedimi materia, classe, argomento e obiettivo. Prepara un documento ordinato con titolo, istruzioni, contenuti, attività e spazio per le risposte.",
-
-        explanation:
-          "Aiutami a preparare una spiegazione per una lezione. Prima chiedimi materia, classe e argomento. Organizza la spiegazione con obiettivi, introduzione, concetti principali, esempi, riepilogo e domande finali."
-      };
-
-      const prompt = prompts[type];
-      if (!prompt) return;
-      activeTeacherTask = type;
-
-      showPanel("teacher-lumi");
-      $("teacher-input").value = prompt;
-      $("teacher-input").focus();
-    }
-
-    /* RIEPILOGO ATTIVITÀ */
-
-    function updateActivityDisplay() {
-      $("student-message-count").textContent =
-        activity.studentMessages + " messaggi";
-
-      $("student-quiz-count").textContent =
-        activity.studentQuizzes + " quiz richiesti";
-    }
-
-    /* CONTROLLO SESSIONE */
-
-    async function initializeApp() {
-      try {
-        const { data, error } = await supabaseClient.auth.getSession();
-
-        if (error) throw error;
-
-        if (data.session?.user) {
-          currentUser = data.session.user;
-          currentRole = currentUser.user_metadata?.role || null;
-
-          if (currentRole) {
-            setupDashboard();
-          } else {
-            showRoleSelection();
-          }
-        } else {
-          showLanding();
-        }
-      } catch (error) {
-        console.error("Errore inizializzazione:", error);
-        showLanding();
-      }
-    }
-
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") {
-        currentUser = null;
-        currentRole = null;
-        showLanding();
-        return;
-      }
-
-      if (session?.user && event === "SIGNED_IN") {
-        currentUser = session.user;
-        currentRole = currentUser.user_metadata?.role || null;
-
-        if (currentRole) {
-          setupDashboard();
-        } else {
-          showRoleSelection();
-        }
+        button.getAttribute("onclick")?.includes(
+          "'" + panelId + "'"
+        )
+      ) {
+        button.classList.add("active");
       }
     });
+  }
 
-    initializeApp();
-  </script>
+  updateActivityDisplay();
+}
+
+
+/* ============================
+   CHAT LUMI
+============================ */
+
+function addChatMessage(container, text, type) {
+  const message = document.createElement("div");
+
+  message.className = "chat-message " + type;
+  message.textContent = text;
+
+  container.appendChild(message);
+  container.scrollTop = container.scrollHeight;
+
+  return message;
+}
+
+function handleChatKey(event, role) {
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey
+  ) {
+    event.preventDefault();
+    sendMessage(role);
+  }
+}
+
+
+/* ============================
+   RICONOSCIMENTO ATTIVITÀ
+============================ */
+
+function detectTeacherTask(text) {
+  const value = (text || "").toLowerCase();
+
+  if (
+    /\b(mappa concettuale|mappa mentale|schema concettuale)\b/.test(value)
+  ) return "map";
+
+  if (
+    /\b(verifica|compito in classe|test|questionario|interrogazione scritta)\b/.test(value)
+  ) return "quiz";
+
+  if (
+    /\b(documento|scheda didattica|scheda di lavoro|dispensa|eserciziario|materiale didattico)\b/.test(value)
+  ) return "document";
+
+  if (
+    /\b(lezione|spiegazione|prepara una spiegazione|presentazione didattica)\b/.test(value)
+  ) return "explanation";
+
+  return null;
+}
+
+function isTeacherClarification(text) {
+  const value = (text || "").trim();
+
+  return value.length < 900 &&
+    /\?\s*$/.test(value) &&
+    !/\b(domanda|quesito|esercizio)\s*1[.)]/i.test(value);
+}
+
+
+/* ============================
+   ESPORTAZIONE PDF E WORD
+============================ */
+
+function safeFileName(value) {
+  return (value || "materiale-learnix")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9-_ ]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .slice(0, 55) || "materiale-learnix";
+}
+
+function materialTitle(text) {
+  const first = (text || "")
+    .split("\n")
+    .map(line => line.trim())
+    .find(line => line.length > 3);
+
+  return (first || "Materiale didattico LEARNIX")
+    .replace(/^#+\s*/, "")
+    .replace(/\*\*/g, "")
+    .slice(0, 90);
+}
+
+function buildPrintableMaterial(title, text) {
+  const root = document.createElement("div");
+
+  root.style.cssText = `
+    background:white;
+    color:#17243a;
+    padding:30px;
+    font-family:Arial,sans-serif;
+    line-height:1.6;
+    width:100%;
+  `;
+
+  const heading = document.createElement("h1");
+  heading.textContent = title;
+  heading.style.cssText =
+    "color:#12376c;margin-bottom:25px;font-size:25px;";
+
+  root.appendChild(heading);
+
+  const content = document.createElement("div");
+
+  (text || "").split(/\r?\n/).forEach(line => {
+    const clean = line.trim();
+
+    if (!clean) {
+      const spacer = document.createElement("div");
+      spacer.style.height = "8px";
+      content.appendChild(spacer);
+      return;
+    }
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = clean
+      .replace(/^#{1,3}\s*/, "")
+      .replace(/\*\*/g, "");
+
+    paragraph.style.marginBottom = "8px";
+
+    if (/^#{1,3}\s/.test(clean)) {
+      paragraph.style.fontWeight = "bold";
+      paragraph.style.color = "#1769e0";
+      paragraph.style.fontSize = "18px";
+      paragraph.style.marginTop = "15px";
+    }
+
+    content.appendChild(paragraph);
+  });
+
+  root.appendChild(content);
+
+  const footer = document.createElement("p");
+  footer.textContent = "LEARNIX · Impara senza limiti";
+  footer.style.cssText =
+    "border-top:1px solid #dce5f2;margin-top:30px;padding-top:12px;color:#718096;font-size:11px;";
+
+  root.appendChild(footer);
+
+  return root;
+}
+
+async function downloadMaterialPDF(text, title, element = null) {
+  if (typeof html2pdf === "undefined") {
+    alert(
+      "La libreria PDF non è stata caricata. Controlla la connessione e ricarica la pagina."
+    );
+    return;
+  }
+
+  const paper = element ||
+    buildPrintableMaterial(title, text);
+
+  const options = {
+    margin: [12, 12, 14, 12],
+    filename: safeFileName(title) + ".pdf",
+    image: {
+      type: "jpeg",
+      quality: 0.98
+    },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff"
+    },
+    jsPDF: {
+      unit: "mm",
+      format: "a4",
+      orientation: "portrait"
+    },
+    pagebreak: {
+      mode: ["css", "legacy"]
+    }
+  };
+
+  await html2pdf()
+    .set(options)
+    .from(paper)
+    .save();
+}
+
+async function downloadMaterialWord(text, title) {
+  if (!window.docx) {
+    alert(
+      "La libreria Word non è stata caricata. Controlla la connessione e ricarica la pagina."
+    );
+    return;
+  }
+
+  const {
+    Document,
+    Packer,
+    Paragraph,
+    TextRun,
+    HeadingLevel
+  } = window.docx;
+
+  const paragraphs = [
+    new Paragraph({
+      text: title,
+      heading: HeadingLevel.TITLE,
+      spacing: { after: 260 }
+    })
+  ];
+
+  (text || "").split(/\r?\n/).forEach(line => {
+    const clean = line.trim();
+
+    if (!clean) {
+      paragraphs.push(new Paragraph({ text: "" }));
+      return;
+    }
+
+    if (/^#{1,3}\s/.test(clean)) {
+      paragraphs.push(
+        new Paragraph({
+          text: clean.replace(/^#+\s*/, ""),
+          heading: clean.startsWith("###")
+            ? HeadingLevel.HEADING_2
+            : HeadingLevel.HEADING_1,
+          spacing: {
+            before: 180,
+            after: 100
+          }
+        })
+      );
+
+    } else {
+      paragraphs.push(
+        new Paragraph({
+          children: [new TextRun(clean)],
+          spacing: { after: 80 }
+        })
+      );
+    }
+  });
+
+  paragraphs.push(
+    new Paragraph({
+      text: "LEARNIX · Materiale didattico",
+      spacing: { before: 300 }
+    })
+  );
+
+  const doc = new Document({
+    sections: [{
+      properties: {},
+      children: paragraphs
+    }]
+  });
+
+  const blob = await Packer.toBlob(doc);
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = safeFileName(title) + ".docx";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+
+/* ============================
+   MAPPE CONCETTUALI
+============================ */
+
+function parseConceptMap(text) {
+  const lines = (text || "")
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  let central = "Argomento principale";
+  const branches = [];
+  let current = null;
+
+  for (const raw of lines) {
+    const line = raw.trim();
+
+    if (
+      /^(concetto centrale|tema centrale|argomento|titolo)\s*[:\-]/i.test(line)
+    ) {
+      central = line
+        .replace(/^[^:\-]+[:\-]\s*/, "")
+        .replace(/\*\*/g, "");
+      continue;
+    }
+
+    const heading =
+      line.match(/^#{1,3}\s+(.+)/) ||
+      line.match(/^\*\*(.{2,90})\*\*:?$/);
+
+    const bullet = line.match(
+      /^(?:[-*•]|\d+[.)])\s+(.+)/
+    );
+
+    if (heading) {
+      current = {
+        title: heading[1].replace(/\*\*/g, ""),
+        items: []
+      };
+
+      branches.push(current);
+
+    } else if (bullet) {
+      if (!current) {
+        current = {
+          title: "Concetti principali",
+          items: []
+        };
+        branches.push(current);
+      }
+
+      current.items.push(
+        bullet[1].replace(/\*\*/g, "")
+      );
+
+    } else if (
+      line.length < 85 &&
+      branches.length < 8 &&
+      !/[.!?]$/.test(line)
+    ) {
+      current = {
+        title: line.replace(/\*\*/g, ""),
+        items: []
+      };
+
+      branches.push(current);
+
+    } else {
+      if (!current) {
+        current = {
+          title: "Informazioni",
+          items: []
+        };
+        branches.push(current);
+      }
+
+      current.items.push(line.replace(/\*\*/g, ""));
+    }
+  }
+
+  return { central, branches };
+}
+
+function renderConceptMap(container, map) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "concept-map";
+
+  const title = document.createElement("h2");
+  title.textContent = map.central;
+  wrapper.appendChild(title);
+
+  const grid = document.createElement("div");
+  grid.style.cssText = `
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:12px;
+  `;
+
+  map.branches.forEach(branch => {
+    const box = document.createElement("div");
+
+    box.style.cssText = `
+      background:#f3f7ff;
+      border:1px solid #dce8fa;
+      border-radius:12px;
+      padding:15px;
+    `;
+
+    const heading = document.createElement("h3");
+    heading.textContent = branch.title;
+    box.appendChild(heading);
+
+    const list = document.createElement("ul");
+    list.style.paddingLeft = "18px";
+
+    branch.items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+
+    box.appendChild(list);
+    grid.appendChild(box);
+  });
+
+  wrapper.appendChild(grid);
+  container.appendChild(wrapper);
+
+  return wrapper;
+}
+
+
+/* ============================
+   PULSANTI PDF E WORD
+============================ */
+
+function addTeacherExports(reply, text, isMap) {
+  const toolbar = document.createElement("div");
+
+  toolbar.className = "material-actions";
+
+  const title = isMap
+    ? "Mappa-concettuale"
+    : materialTitle(text);
+
+  if (isMap) {
+    const map = parseConceptMap(text);
+    const mapElement = renderConceptMap(reply, map);
+
+    const pdfButton = document.createElement("button");
+    pdfButton.className = "secondary";
+    pdfButton.textContent = "⬇ Scarica mappa PDF";
+
+    pdfButton.onclick = () =>
+      downloadMaterialPDF(
+        "",
+        title,
+        mapElement
+      );
+
+    const wordButton = document.createElement("button");
+    wordButton.className = "secondary";
+    wordButton.textContent = "⬇ Scarica mappa Word";
+
+    wordButton.onclick = () =>
+      downloadMaterialWord(
+        text,
+        title
+      );
+
+    toolbar.append(pdfButton, wordButton);
+
+  } else {
+    const pdfButton = document.createElement("button");
+    pdfButton.className = "secondary";
+    pdfButton.textContent = "⬇ Scarica PDF";
+
+    pdfButton.onclick = () =>
+      downloadMaterialPDF(text, title);
+
+    const wordButton = document.createElement("button");
+    wordButton.className = "secondary";
+    wordButton.textContent = "⬇ Scarica Word";
+
+    wordButton.onclick = () =>
+      downloadMaterialWord(text, title);
+
+    toolbar.append(pdfButton, wordButton);
+  }
+
+  reply.appendChild(toolbar);
+}
+
+
+/* ============================
+   INVIO MESSAGGI A LUMI
+============================ */
+
+async function sendMessage(role) {
+  if (
+    role !== "student" &&
+    role !== "teacher"
+  ) return;
+
+  const input = $(role + "-input");
+  const messages = $(role + "-messages");
+  const sendButton = $(role + "-send");
+
+  const text = input.value.trim();
+
+  if (!text || sendButton.disabled) return;
+
+  let detectedTeacherTask = null;
+
+  if (role === "teacher") {
+    detectedTeacherTask =
+      activeTeacherTask || detectTeacherTask(text);
+
+    if (detectedTeacherTask) {
+      activeTeacherTask = detectedTeacherTask;
+    }
+  }
+
+  addChatMessage(messages, text, "user");
+  input.value = "";
+
+  const reply = addChatMessage(
+    messages,
+    "LUMI sta preparando una risposta... 💙",
+    "lumi"
+  );
+
+  sendButton.disabled = true;
+  sendButton.textContent = "Attendi...";
+
+  const taskRules = {
+    quiz:
+      "Crea una VERIFICA vera, completa e pronta da stampare, non una semplice descrizione. Inserisci titolo, materia, classe, nome e data, durata, istruzioni, domande numerate di tipologie varie, punteggio accanto a ogni domanda, totale dei punti e criteri di valutazione. Separa chiaramente la COPIA PER GLI STUDENTI dalla sezione SOLUZIONI PER IL DOCENTE, che deve contenere risposte corrette e criteri di correzione. Non mostrare le soluzioni nella copia studenti. Se mancano informazioni essenziali, chiedile prima.",
+
+    map:
+      "Crea una mappa concettuale strutturata e leggibile. Indica chiaramente 'Concetto centrale: ...', poi usa titoli brevi per ogni ramo principale e punti elenco per sotto-concetti e collegamenti. Usa parole-legame e relazioni corrette. Se mancano argomento, classe o materia, chiedili prima.",
+
+    document:
+      "Crea un documento didattico completo e pronto all'uso, con titolo, destinatari, obiettivi, istruzioni, contenuti, attività, esercizi e spazio per le risposte. Se mancano informazioni essenziali, chiedile prima.",
+
+    explanation:
+      "Prepara una lezione completa e accurata con titolo, destinatari, obiettivi, introduzione, spiegazione progressiva, esempi, riepilogo, verifica finale e soluzioni per il docente in sezione separata. Controlla l'accuratezza dei fatti. Se mancano dati essenziali, chiedili prima."
+  };
+
+  const userPrompt = role === "teacher"
+    ? (
+      "Agisci come assistente didattico professionale. " +
+      "Rispondi in italiano, con precisione e organizzazione. " +
+      "Quando il professore chiede una verifica, un documento, " +
+      "una mappa o una lezione, produci il materiale completo " +
+      "e pronto da usare, non una descrizione del procedimento. " +
+      (
+        activeTeacherTask
+          ? taskRules[activeTeacherTask] + " "
+          : ""
+      ) +
+      "Richiesta: " + text
+    )
+    : (
+      "Agisci come tutor didattico. Spiega in modo chiaro, " +
+      "adatto a uno studente, con esempi quando utili. " +
+      "Aiutami a capire passo dopo passo: " + text
+    );
+
+  chatHistory[role].push({
+    role: "user",
+    content: userPrompt
+  });
+
+  if (chatHistory[role].length > 20) {
+    chatHistory[role] =
+      chatHistory[role].slice(-20);
+  }
+
+  try {
+    const response = await fetch(LUMI_WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: chatHistory[role]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        "Il servizio AI non è disponibile. Codice: " +
+        response.status
+      );
+    }
+
+    const data = await response.json();
+
+    if (
+      !data.response ||
+      typeof data.response !== "string"
+    ) {
+      throw new Error(
+        "LUMI non ha restituito una risposta valida."
+      );
+    }
+
+    reply.textContent = data.response;
+    lastTeacherMaterial = data.response;
+
+    if (
+      role === "teacher" &&
+      detectedTeacherTask
+    ) {
+      const isMap = detectedTeacherTask === "map";
+      const clarification =
+        isTeacherClarification(data.response);
+
+      if (
+        !clarification &&
+        data.response.length > 180
+      ) {
+        addTeacherExports(
+          reply,
+          data.response,
+          isMap
+        );
+
+        const exportTitle = isMap
+          ? "Mappa-concettuale"
+          : materialTitle(data.response);
+
+        setTimeout(() => {
+          downloadMaterialPDF(
+            data.response,
+            exportTitle,
+            isMap
+              ? reply.querySelector(".concept-map")
+              : null
+          ).catch(error => {
+            console.error(
+              "Errore creazione PDF:",
+              error
+            );
+
+            addChatMessage(
+              messages,
+              "Non sono riuscito a creare automaticamente il PDF. Puoi riprovare con il pulsante Scarica PDF.",
+              "lumi"
+            );
+          });
+        }, 300);
+
+        activeTeacherTask = null;
+      }
+    }
+
+    chatHistory[role].push({
+      role: "assistant",
+      content: data.response
+    });
+
+    if (role === "student") {
+      activity.studentMessages++;
+    }
+
+  } catch (error) {
+    console.error("Errore LUMI:", error);
+
+    reply.textContent =
+      "Mi dispiace, al momento non riesco a rispondere. 💙\n\n" +
+      "Controlla la connessione e riprova tra poco.";
+
+    chatHistory[role].pop();
+
+  } finally {
+    sendButton.disabled = false;
+    sendButton.textContent = "Invia ➤";
+
+    messages.scrollTop = messages.scrollHeight;
+    updateActivityDisplay();
+  }
+}
+
+
+/* ============================
+   QUIZ STUDENTE
+============================ */
+
+function createStudentQuiz() {
+  const topic = $("quiz-topic").value.trim();
+  const level = $("quiz-level").value.trim();
+
+  if (!topic) {
+    alert("Scrivi prima la materia e l'argomento.");
+    return;
+  }
+
+  activity.studentQuizzes++;
+
+  const prompt =
+    "Preparami un quiz di studio su: " +
+    topic +
+    ". Livello scolastico: " +
+    (level || "da concordare") +
+    ". Crea 10 domande varie, con 4 alternative " +
+    "per le domande a scelta multipla. " +
+    "Non mostrare subito le risposte corrette: " +
+    "proponi una domanda alla volta, aspetta la mia " +
+    "risposta e poi dimmi se è corretta, spiegando " +
+    "il motivo. Alla fine fammi un riepilogo dei risultati.";
+
+  showPanel("student-lumi");
+
+  $("student-input").value = prompt;
+  $("student-input").focus();
+
+  updateActivityDisplay();
+}
+
+
+/* ============================
+   STRUMENTI PROFESSORE
+============================ */
+
+function startTeacherTask(type) {
+  const prompts = {
+    quiz:
+      "Aiutami a preparare una verifica. Prima chiedimi materia, classe, argomento e durata. Poi crea una verifica ordinata con domande di diverso tipo, punteggi e soluzioni in una sezione separata.",
+
+    map:
+      "Voglio creare una mappa concettuale grafica. Prima chiedimi materia, classe e argomento. Dopo le mie risposte, restituisci un concetto centrale, 4-7 rami principali e sotto-concetti con parole-legame, usando titoli brevi e punti elenco ben distinti.",
+
+    document:
+      "Aiutami a creare un documento didattico. Prima chiedimi materia, classe, argomento e obiettivo. Prepara un documento ordinato con titolo, istruzioni, contenuti, attività e spazio per le risposte.",
+
+    explanation:
+      "Aiutami a preparare una spiegazione per una lezione. Prima chiedimi materia, classe e argomento. Organizza la spiegazione con obiettivi, introduzione, concetti principali, esempi, riepilogo e domande finali."
+  };
+
+  const prompt = prompts[type];
+
+  if (!prompt) return;
+
+  activeTeacherTask = type;
+
+  showPanel("teacher-lumi");
+
+  $("teacher-input").value = prompt;
+  $("teacher-input").focus();
+}
+
+
+/* ============================
+   RIEPILOGO ATTIVITÀ
+============================ */
+
+function updateActivityDisplay() {
+  $("student-message-count").textContent =
+    activity.studentMessages;
+
+  $("student-quiz-count").textContent =
+    activity.studentQuizzes;
+}
+
+
+/* ============================
+   AVVIO LEARNIX
+============================ */
+
+document.addEventListener("DOMContentLoaded", () => {
+  checkExistingSession();
+});
+
+</script>
 
 </body>
 </html>
