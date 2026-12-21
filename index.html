@@ -7,6 +7,7 @@
 <meta name="description" content="LEARNIX: impara, insegna e crea con LUMI.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
 <style>
 :root{
  --blue:#1769e0;--dark:#12376c;--light:#f3f7ff;
@@ -18,7 +19,9 @@ body{font-family:Arial,sans-serif;background:var(--light);color:var(--text);min-
 button,input,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
-.primary,.secondary,.danger{border-radius:11px;padding:12px 17px;font-weight:700}
+.primary,.secondary,.danger{
+ border-radius:11px;padding:12px 17px;font-weight:700;
+}
 .primary{background:var(--blue);color:white}
 .primary:hover{background:#1053b8}
 .secondary{background:#e9f1ff;color:var(--blue)}
@@ -31,7 +34,9 @@ button{cursor:pointer;border:0}
 .hero h1{font-size:clamp(42px,6vw,68px);line-height:1.05;color:var(--dark);margin-bottom:25px}
 .hero h1 span{color:var(--blue)}
 .hero p{font-size:18px;line-height:1.7;color:#62728a;margin-bottom:25px}
-.hero-card,.auth-card,.card,.chat-box{background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}
+.hero-card,.auth-card,.card,.chat-box{
+ background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)
+}
 .hero-card{padding:35px;text-align:center}
 .hero-sphere,.lumi-orb{border-radius:50%;background:radial-gradient(circle at 35% 30%,#a9d2ff,#1769e0 65%,#10469d);box-shadow:0 8px 25px #1769e044}
 .hero-sphere{width:115px;height:115px;margin:0 auto 22px}
@@ -103,6 +108,17 @@ button{cursor:pointer;border:0}
 .slide-card{background:white;border:1px solid var(--border);border-radius:15px;padding:24px;min-height:180px;box-shadow:var(--shadow)}
 .slide-card h2{color:var(--blue);font-size:22px;margin-bottom:15px}
 .slide-card p,.slide-card li{line-height:1.6;color:#405777;margin:7px 0}
+
+.quiz-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin:12px 0;box-shadow:var(--shadow);max-width:760px}
+.quiz-progress{font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:700}
+.quiz-question{font-size:18px;line-height:1.5;color:var(--dark);margin:10px 0 16px}
+.quiz-option{display:block;width:100%;text-align:left;background:#f4f8ff;border:1px solid #d8e5f7;color:#233b5d;border-radius:10px;padding:12px 14px;margin:8px 0;line-height:1.4}
+.quiz-option:hover:not(:disabled){border-color:var(--blue);background:#eaf2ff}
+.quiz-option:disabled{cursor:default;opacity:1}
+.quiz-option.correct{background:#e8f8ee;border-color:#42a66a;color:#176236}
+.quiz-option.wrong{background:#fff0f0;border-color:#d96a6a;color:#963434}
+.quiz-feedback{margin-top:13px;padding:12px;border-radius:10px;background:#f1f6ff;line-height:1.5;color:#294363}
+.quiz-next{margin-top:14px}
 @media(max-width:900px){
  .hero{grid-template-columns:1fr;padding-top:60px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -296,6 +312,7 @@ let activeTeacherTask=null;
 const chatHistory={student:[],teacher:[]};
 const activity={studentMessages:0,studentQuizzes:0};
 let lastStudentTopic="";
+let activeQuiz=null;
 const $=id=>document.getElementById(id);
 
 let materials=[];
@@ -676,6 +693,7 @@ function makeMapHTML(map){
  });
  return html+"</div></div>";
 }
+
 /* ARCHIVIO MATERIALI: i pulsanti restano sempre disponibili */
 function renderMaterials(){
  const list=$("materials-list");
@@ -769,25 +787,94 @@ function downloadBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-/* QUIZ STUDENTE: avvio guidato dopo la spiegazione */
+/* QUIZ STUDENTE: domande gestite una alla volta dalla pagina */
 function startQuizFromExplanation(topic){
  const subject=(topic||lastStudentTopic||"l'argomento appena studiato").trim();
  activity.studentQuizzes++;
- showPanel("student-lumi");
- $("student-input").value=`Ho capito la spiegazione su: ${subject}. Ora fammi un quiz interattivo di 5 domande, una alla volta. Per ogni domanda aspetta la mia risposta prima di proseguire; dimmi se è corretta e spiegami brevemente il perché. Tieni il conto delle risposte corrette e, alla fine, mostra il punteggio su 5 e gli argomenti da ripassare. Non mostrare in anticipo le risposte.`;
- $("student-input").focus();
  updateActivityDisplay();
+ beginInteractiveQuiz(subject,"livello adeguato allo studente");
 }
 
-function createStudentQuiz(){
+async function createStudentQuiz(){
  const topic=$("quiz-topic").value.trim();
  const level=$("quiz-level").value.trim();
  if(!topic){alert("Scrivi prima materia e argomento.");return}
  activity.studentQuizzes++;
- showPanel("student-lumi");
- $("student-input").value=`Preparami un quiz interattivo di 5 domande su ${topic}. Livello: ${level||"da concordare"}. Fammi una domanda alla volta e aspetta la mia risposta. Dopo ogni risposta correggimi spiegando il motivo. Tieni il punteggio e alla fine mostra il risultato su 5 e cosa devo ripassare. Non anticipare le soluzioni.`;
- $("student-input").focus();
  updateActivityDisplay();
+ showPanel("student-lumi");
+ beginInteractiveQuiz(topic,level||"da concordare");
+}
+
+async function beginInteractiveQuiz(topic,level){
+ const messages=$("student-messages");
+ const card=document.createElement("div");
+ card.className="quiz-card";
+ card.textContent="LUMI sta preparando il quiz... 💙";
+ messages.appendChild(card);
+ messages.scrollTop=messages.scrollHeight;
+ activeQuiz=null;
+ const prompt=`Prepara ESATTAMENTE 5 domande di quiz per uno studente sull'argomento: ${topic}. Livello: ${level}. Rispondi ESCLUSIVAMENTE con JSON valido, senza markdown, senza testo prima o dopo, con questa struttura: {"questions":[{"question":"testo della domanda","options":[{"text":"opzione A","correct":false,"explanation":"breve spiegazione"},{"text":"opzione B","correct":true,"explanation":"breve spiegazione"},{"text":"opzione C","correct":false,"explanation":"breve spiegazione"},{"text":"opzione D","correct":false,"explanation":"breve spiegazione"}],"topic":"concetto verificato"}]}. Ogni domanda deve avere esattamente 4 opzioni e una sola corretta. Distribuisci la posizione della risposta corretta. Le domande e le soluzioni devono essere scientificamente/fattualmente corrette, chiare e adatte al livello. Non aggiungere punteggi o risposte fuori dal JSON.`;
+ try{
+  const response=await fetch(LUMI_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})});
+  if(!response.ok)throw new Error("Servizio AI non disponibile. Codice "+response.status);
+  const data=await response.json();
+  if(typeof data.response!=="string")throw new Error("Risposta LUMI non valida.");
+  let raw=data.response.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"");
+  const first=raw.indexOf("{");const last=raw.lastIndexOf("}");
+  if(first<0||last<first)throw new Error("LUMI non ha restituito un quiz nel formato richiesto.");
+  const parsed=JSON.parse(raw.slice(first,last+1));
+  if(!Array.isArray(parsed.questions)||parsed.questions.length!==5)throw new Error("Il quiz non contiene esattamente 5 domande.");
+  for(const q of parsed.questions){
+   if(!q.question||!Array.isArray(q.options)||q.options.length!==4||q.options.filter(o=>o.correct===true).length!==1||q.options.some(o=>!o.text||!o.explanation))throw new Error("Una domanda del quiz non è completa o non ha una sola risposta corretta.");
+  }
+  activeQuiz={questions:parsed.questions,index:0,score:0,missed:[]};
+  renderQuizQuestion(card);
+ }catch(error){
+  console.error("Errore quiz:",error);
+  card.textContent="Non sono riuscito a preparare il quiz. Riprova tra poco oppure modifica l'argomento. ("+error.message+")";
+ }
+}
+
+function renderQuizQuestion(card){
+ const q=activeQuiz.questions[activeQuiz.index];
+ card.innerHTML="";
+ const progress=document.createElement("div");progress.className="quiz-progress";progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
+ const title=document.createElement("h3");title.className="quiz-question";title.textContent=q.question;
+ card.append(progress,title);
+ const feedback=document.createElement("div");feedback.className="quiz-feedback hidden";
+ q.options.forEach(option=>{
+  const b=document.createElement("button");b.type="button";b.className="quiz-option";b.textContent=option.text;
+  b.addEventListener("click",()=>{
+   card.querySelectorAll(".quiz-option").forEach(x=>x.disabled=true);
+   const correct=option.correct===true;
+   if(correct)activeQuiz.score++;
+   else activeQuiz.missed.push(q.topic||q.question);
+   q.options.forEach((o,i)=>{const btn=card.querySelectorAll(".quiz-option")[i];if(o.correct)btn.classList.add("correct");else if(o===option)btn.classList.add("wrong")});
+   feedback.classList.remove("hidden");
+   const right=q.options.find(o=>o.correct===true);
+   feedback.textContent=(correct?"✅ Esatto! ":"❌ Non proprio. ")+option.explanation+(correct?"":" La risposta corretta è: "+right.text+". "+right.explanation);
+   next.classList.remove("hidden");
+  });
+  card.appendChild(b);
+ });
+ card.appendChild(feedback);
+ const next=document.createElement("button");next.type="button";next.className="primary quiz-next hidden";next.textContent=activeQuiz.index===4?"Vedi il risultato":"Prossima domanda ➜";
+ next.addEventListener("click",()=>{
+  activeQuiz.index++;
+  if(activeQuiz.index<activeQuiz.questions.length)renderQuizQuestion(card);
+  else renderQuizResult(card);
+ });
+ card.appendChild(next);
+}
+
+function renderQuizResult(card){
+ card.innerHTML="";
+ const title=document.createElement("h3");title.className="quiz-question";title.textContent="Quiz completato! 🎉";
+ const score=document.createElement("p");score.className="quiz-progress";score.textContent=`Hai ottenuto ${activeQuiz.score} risposte corrette su 5.`;
+ const detail=document.createElement("p");detail.className="quiz-feedback";detail.textContent=activeQuiz.missed.length?"Argomenti da ripassare: "+[...new Set(activeQuiz.missed)].join("; "):"Ottimo lavoro: hai risposto correttamente a tutte le domande!";
+ const again=document.createElement("button");again.className="primary quiz-next";again.textContent="Crea un altro quiz";again.onclick=()=>showPanel("student-quiz");
+ card.append(title,score,detail,again);
+ activeQuiz=null;
 }
 
 /* STRUMENTI PROFESSORE */
@@ -837,4 +924,5 @@ initializeApp();
 </script>
 </body>
 </html>
+
 
