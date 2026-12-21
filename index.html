@@ -7,7 +7,6 @@
 <meta name="description" content="LEARNIX: impara, insegna e crea con LUMI.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
-
 <style>
 :root{
  --blue:#1769e0;--dark:#12376c;--light:#f3f7ff;
@@ -19,9 +18,7 @@ body{font-family:Arial,sans-serif;background:var(--light);color:var(--text);min-
 button,input,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
-.primary,.secondary,.danger{
- border-radius:11px;padding:12px 17px;font-weight:700;
-}
+.primary,.secondary,.danger{border-radius:11px;padding:12px 17px;font-weight:700}
 .primary{background:var(--blue);color:white}
 .primary:hover{background:#1053b8}
 .secondary{background:#e9f1ff;color:var(--blue)}
@@ -34,9 +31,7 @@ button{cursor:pointer;border:0}
 .hero h1{font-size:clamp(42px,6vw,68px);line-height:1.05;color:var(--dark);margin-bottom:25px}
 .hero h1 span{color:var(--blue)}
 .hero p{font-size:18px;line-height:1.7;color:#62728a;margin-bottom:25px}
-.hero-card,.auth-card,.card,.chat-box{
- background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)
-}
+.hero-card,.auth-card,.card,.chat-box{background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}
 .hero-card{padding:35px;text-align:center}
 .hero-sphere,.lumi-orb{border-radius:50%;background:radial-gradient(circle at 35% 30%,#a9d2ff,#1769e0 65%,#10469d);box-shadow:0 8px 25px #1769e044}
 .hero-sphere{width:115px;height:115px;margin:0 auto 22px}
@@ -82,6 +77,7 @@ button{cursor:pointer;border:0}
 .chat-input-area{padding:14px;border-top:1px solid var(--border);display:flex;gap:10px;background:#fcfdff}
 .chat-input-area textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;padding:13px;border:1px solid var(--border);border-radius:11px}
 .chat-note{padding:10px 15px;color:var(--muted);font-size:12px}
+.study-action{align-self:flex-start;margin-top:-5px;margin-bottom:8px}
 .task-box{padding:18px;background:#edf4ff;border-radius:13px;color:#405777;line-height:1.6;margin-top:18px}
 .profile-box{max-width:650px}
 .profile-row{display:flex;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid var(--border)}
@@ -299,6 +295,7 @@ let currentUser=null,currentRole=null,isRegister=false,authBusy=false;
 let activeTeacherTask=null;
 const chatHistory={student:[],teacher:[]};
 const activity={studentMessages:0,studentQuizzes:0};
+let lastStudentTopic="";
 const $=id=>document.getElementById(id);
 
 let materials=[];
@@ -517,6 +514,15 @@ async function sendMessage(role){
   const answer=data.response.trim();
   reply.textContent=answer;
 
+  if(role==="student"){
+   lastStudentTopic=text;
+   const action=document.createElement("button");
+   action.className="secondary study-action";
+   action.textContent="Ho capito! · Inizia un quiz";
+   action.onclick=()=>startQuizFromExplanation(lastStudentTopic);
+   messages.appendChild(action);
+  }
+
   if(role==="teacher"){
    const type=activeTeacherTask||detectMaterialType(text,answer);
    saveTeacherMaterial(answer,type);
@@ -670,7 +676,6 @@ function makeMapHTML(map){
  });
  return html+"</div></div>";
 }
-
 /* ARCHIVIO MATERIALI: i pulsanti restano sempre disponibili */
 function renderMaterials(){
  const list=$("materials-list");
@@ -764,15 +769,23 @@ function downloadBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-/* QUIZ STUDENTE */
+/* QUIZ STUDENTE: avvio guidato dopo la spiegazione */
+function startQuizFromExplanation(topic){
+ const subject=(topic||lastStudentTopic||"l'argomento appena studiato").trim();
+ activity.studentQuizzes++;
+ showPanel("student-lumi");
+ $("student-input").value=`Ho capito la spiegazione su: ${subject}. Ora fammi un quiz interattivo di 5 domande, una alla volta. Per ogni domanda aspetta la mia risposta prima di proseguire; dimmi se è corretta e spiegami brevemente il perché. Tieni il conto delle risposte corrette e, alla fine, mostra il punteggio su 5 e gli argomenti da ripassare. Non mostrare in anticipo le risposte.`;
+ $("student-input").focus();
+ updateActivityDisplay();
+}
+
 function createStudentQuiz(){
  const topic=$("quiz-topic").value.trim();
  const level=$("quiz-level").value.trim();
  if(!topic){alert("Scrivi prima materia e argomento.");return}
  activity.studentQuizzes++;
- const prompt=`Preparami un quiz di 10 domande su ${topic}. Livello: ${level||"da concordare"}. Una domanda alla volta, quattro alternative quando adatte. Non anticipare le soluzioni. Dopo ogni risposta correggi spiegando il motivo. Alla fine calcola il punteggio contando esattamente le risposte corrette.`;
  showPanel("student-lumi");
- $("student-input").value=prompt;
+ $("student-input").value=`Preparami un quiz interattivo di 5 domande su ${topic}. Livello: ${level||"da concordare"}. Fammi una domanda alla volta e aspetta la mia risposta. Dopo ogni risposta correggimi spiegando il motivo. Tieni il punteggio e alla fine mostra il risultato su 5 e cosa devo ripassare. Non anticipare le soluzioni.`;
  $("student-input").focus();
  updateActivityDisplay();
 }
@@ -824,3 +837,4 @@ initializeApp();
 </script>
 </body>
 </html>
+
