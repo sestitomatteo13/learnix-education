@@ -373,7 +373,6 @@ async function handleAuth(event){
  }catch(e){$("auth-status").textContent=e.message||"Errore di accesso."}
  finally{authBusy=false;btn.disabled=false;updateAuthView()}
 }
-
 async function loadUserArea(){
  const {data,error}=await supabaseClient.auth.getUser();
  if(error)throw error;
@@ -533,11 +532,14 @@ async function sendMessage(role){
 
   if(role==="student"){
    lastStudentTopic=text;
-   const action=document.createElement("button");
-   action.className="secondary study-action";
-   action.textContent="Ho capito! · Inizia un quiz";
-   action.onclick=()=>startQuizFromExplanation(lastStudentTopic);
-   messages.appendChild(action);
+   if(isStudyExplanation(text,answer)){
+    const action=document.createElement("button");
+    action.className="secondary study-action";
+    action.textContent="Ho capito! · Inizia un quiz";
+    const explainedTopic=text;
+    action.onclick=()=>startQuizFromExplanation(explainedTopic);
+    reply.insertAdjacentElement("afterend",action);
+   }
   }
 
   if(role==="teacher"){
@@ -558,6 +560,16 @@ async function sendMessage(role){
   messages.scrollTop=messages.scrollHeight;
   updateActivityDisplay();
  }
+}
+function isStudyExplanation(prompt,answer){
+ const request=(prompt||"").toLowerCase();
+ const response=(answer||"").trim();
+ if(response.length<260)return false;
+ if(/\b(quiz|verifica|test|interrogazione|domande a risposta|esercizio|esercizi)\b/.test(request))return false;
+ if(/^(ciao|salve|buongiorno|buonasera|grazie|ok|va bene|perfetto)[!.?\s]*$/i.test(request))return false;
+ const explanationCues=/\b(significa|si chiama|in pratica|per esempio|ad esempio|perché|quindi|in altre parole|si verifica|è importante|consiste|si divide|è formato|sono|è un)\b/i;
+ const hasStructure=/\n\s*\n|(?:^|\n)\s*(?:#{1,3}\s|\d+[.)]\s|[-•]\s)/.test(response);
+ return explanationCues.test(response)||hasStructure;
 }
 
 function detectMaterialType(prompt,answer){
@@ -924,5 +936,3 @@ initializeApp();
 </script>
 </body>
 </html>
-
-
