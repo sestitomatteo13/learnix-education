@@ -189,7 +189,6 @@ button{cursor:pointer;border:0}
   <p style="text-align:center;margin-top:18px"><button class="text-button" onclick="showLanding()">← Torna alla pagina iniziale</button></p>
  </div>
 </section>
-
 <section id="app" class="hidden">
  <header class="topbar">
   <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
@@ -373,6 +372,7 @@ async function handleAuth(event){
  }catch(e){$("auth-status").textContent=e.message||"Errore di accesso."}
  finally{authBusy=false;btn.disabled=false;updateAuthView()}
 }
+
 async function loadUserArea(){
  const {data,error}=await supabaseClient.auth.getUser();
  if(error)throw error;
@@ -380,7 +380,6 @@ async function loadUserArea(){
  currentRole=currentUser?.user_metadata?.role||null;
  if(!currentRole)showRoleSelection();else setupDashboard();
 }
-
 function showRoleSelection(){
  $("landing").classList.add("hidden");$("auth").classList.add("hidden");$("app").classList.remove("hidden");
  $("student-menu").classList.add("hidden");$("teacher-menu").classList.add("hidden");
@@ -536,9 +535,8 @@ async function sendMessage(role){
     const action=document.createElement("button");
     action.className="secondary study-action";
     action.textContent="Ho capito! · Inizia un quiz";
-    const explainedTopic=text;
-    action.onclick=()=>startQuizFromExplanation(explainedTopic);
-    reply.insertAdjacentElement("afterend",action);
+    action.onclick=()=>startQuizFromExplanation(lastStudentTopic);
+    messages.appendChild(action);
    }
   }
 
@@ -560,16 +558,6 @@ async function sendMessage(role){
   messages.scrollTop=messages.scrollHeight;
   updateActivityDisplay();
  }
-}
-function isStudyExplanation(prompt,answer){
- const request=(prompt||"").toLowerCase();
- const response=(answer||"").trim();
- if(response.length<260)return false;
- if(/\b(quiz|verifica|test|interrogazione|domande a risposta|esercizio|esercizi)\b/.test(request))return false;
- if(/^(ciao|salve|buongiorno|buonasera|grazie|ok|va bene|perfetto)[!.?\s]*$/i.test(request))return false;
- const explanationCues=/\b(significa|si chiama|in pratica|per esempio|ad esempio|perché|quindi|in altre parole|si verifica|è importante|consiste|si divide|è formato|sono|è un)\b/i;
- const hasStructure=/\n\s*\n|(?:^|\n)\s*(?:#{1,3}\s|\d+[.)]\s|[-•]\s)/.test(response);
- return explanationCues.test(response)||hasStructure;
 }
 
 function detectMaterialType(prompt,answer){
@@ -786,7 +774,6 @@ function formatTextHTML(text){
   return `<p>${escapeHTML(s.replace(/\*\*/g,""))}</p>`;
  }).join("");
 }
-
 function escapeHTML(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -797,6 +784,17 @@ function downloadBlob(blob,name){
  a.href=url;a.download=name;
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+function isStudyExplanation(prompt,answer){
+ const request=String(prompt||"").toLowerCase();
+ const response=String(answer||"").trim();
+ if(response.length<260)return false;
+ if(/\b(quiz|verifica|test|interrogazione|domande a risposta|esercizio|esercizi)\b/.test(request))return false;
+ if(/^(ciao|salve|buongiorno|buonasera|grazie|ok|va bene|perfetto)[!.?\s]*$/i.test(request))return false;
+ const cues=/\b(significa|si chiama|in pratica|per esempio|ad esempio|perché|quindi|in altre parole|si verifica|è importante|consiste|si divide|è formato|sono|è un)\b/i;
+ const structure=/\n\s*\n|(?:^|\n)\s*(?:#{1,3}\s|\d+[.)]\s|[-•]\s)/.test(response);
+ return cues.test(response)||structure;
 }
 
 /* QUIZ STUDENTE: domande gestite una alla volta dalla pagina */
@@ -817,6 +815,38 @@ async function createStudentQuiz(){
  beginInteractiveQuiz(topic,level||"da concordare");
 }
 
+function parseQuizText(raw){
+ const text=String(raw||"").replace(/```[\s\S]*?\n|```/g,"").trim();
+ const blocks=text.split(/(?=DOMANDA\s*\d+\s*[:.)-])/i).filter(x=>/^DOMANDA\s*\d+/i.test(x.trim()));
+ if(blocks.length!==5)throw new Error("LUMI ha restituito "+blocks.length+" domande invece di 5.");
+
+ return blocks.map((block,index)=>{
+  const questionMatch=block.match(/^DOMANDA\s*\d+\s*[:.)-]\s*([\s\S]*?)(?=\n\s*A\s*[).:-])/i);
+  const question=(questionMatch?questionMatch[1]:"").trim();
+  const options=[];
+
+  for(const letter of ["A","B","C","D"]){
+   const re=new RegExp("(?:^|\\n)\\s*"+letter+"\\s*[).:-]\\s*([\\s\\S]*?)(?=\\n\\s*[A-D]\\s*[).:-]|\\n\\s*(?:CORRETTA|RISPOSTA CORRETTA|SPIEGAZIONE|ARGOMENTO)\\s*[:=-]|$)","i");
+   const m=block.match(re);
+   if(!m)throw new Error("Manca l'opzione "+letter+" nella domanda "+(index+1)+".");
+   options.push({text:m[1].trim(),correct:false,explanation:""});
+  }
+
+  const correctMatch=block.match(/(?:CORRETTA|RISPOSTA CORRETTA)\s*[:=-]\s*([A-D])/i);
+  if(!question||!correctMatch)throw new Error("La domanda "+(index+1)+" è incompleta.");
+
+  const correctIndex="ABCD".indexOf(correctMatch[1].toUpperCase());
+  options[correctIndex].correct=true;
+
+  const explanationMatch=block.match(/SPIEGAZIONE\s*[:=-]\s*([\s\S]*?)(?=\n\s*ARGOMENTO\s*[:=-]|$)/i);
+  const topicMatch=block.match(/ARGOMENTO\s*[:=-]\s*([\s\S]*)$/i);
+  const explanation=(explanationMatch?explanationMatch[1]:"Risposta corretta.").trim();
+
+  options.forEach(o=>o.explanation=explanation);
+  return {question,options,topic:(topicMatch?topicMatch[1]:question).trim()};
+ });
+}
+
 async function beginInteractiveQuiz(topic,level){
  const messages=$("student-messages");
  const card=document.createElement("div");
@@ -825,22 +855,34 @@ async function beginInteractiveQuiz(topic,level){
  messages.appendChild(card);
  messages.scrollTop=messages.scrollHeight;
  activeQuiz=null;
- const prompt=`Prepara ESATTAMENTE 5 domande di quiz per uno studente sull'argomento: ${topic}. Livello: ${level}. Rispondi ESCLUSIVAMENTE con JSON valido, senza markdown, senza testo prima o dopo, con questa struttura: {"questions":[{"question":"testo della domanda","options":[{"text":"opzione A","correct":false,"explanation":"breve spiegazione"},{"text":"opzione B","correct":true,"explanation":"breve spiegazione"},{"text":"opzione C","correct":false,"explanation":"breve spiegazione"},{"text":"opzione D","correct":false,"explanation":"breve spiegazione"}],"topic":"concetto verificato"}]}. Ogni domanda deve avere esattamente 4 opzioni e una sola corretta. Distribuisci la posizione della risposta corretta. Le domande e le soluzioni devono essere scientificamente/fattualmente corrette, chiare e adatte al livello. Non aggiungere punteggi o risposte fuori dal JSON.`;
+
+ const prompt=`Prepara ESATTAMENTE 5 domande a scelta multipla per uno studente sull'argomento: ${topic}. Livello: ${level}. Rispondi in testo semplice, senza JSON, senza markdown e senza introduzioni. Rispetta ESATTAMENTE questo schema per tutte e cinque le domande, lasciando ogni campo su una riga separata:
+DOMANDA 1: testo della domanda
+A) testo opzione A
+B) testo opzione B
+C) testo opzione C
+D) testo opzione D
+CORRETTA: B
+SPIEGAZIONE: breve spiegazione del perché la risposta indicata è corretta
+ARGOMENTO: concetto verificato
+Ripeti lo schema numerando DOMANDA 2, DOMANDA 3, DOMANDA 4 e DOMANDA 5. Ogni domanda deve avere esattamente quattro opzioni e una sola risposta corretta. Distribuisci le risposte corrette tra A, B, C e D. Non inserire righe aggiuntive, non usare elenchi diversi da A), B), C), D), e non andare a capo dentro il testo di una singola opzione. Controlla che tutte le risposte siano fattualmente corrette e adatte al livello.`;
+
  try{
-  const response=await fetch(LUMI_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})});
+  const response=await fetch(LUMI_WORKER_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:[{role:"user",content:prompt}]})
+  });
+
   if(!response.ok)throw new Error("Servizio AI non disponibile. Codice "+response.status);
+
   const data=await response.json();
   if(typeof data.response!=="string")throw new Error("Risposta LUMI non valida.");
-  let raw=data.response.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"");
-  const first=raw.indexOf("{");const last=raw.lastIndexOf("}");
-  if(first<0||last<first)throw new Error("LUMI non ha restituito un quiz nel formato richiesto.");
-  const parsed=JSON.parse(raw.slice(first,last+1));
-  if(!Array.isArray(parsed.questions)||parsed.questions.length!==5)throw new Error("Il quiz non contiene esattamente 5 domande.");
-  for(const q of parsed.questions){
-   if(!q.question||!Array.isArray(q.options)||q.options.length!==4||q.options.filter(o=>o.correct===true).length!==1||q.options.some(o=>!o.text||!o.explanation))throw new Error("Una domanda del quiz non è completa o non ha una sola risposta corretta.");
-  }
-  activeQuiz={questions:parsed.questions,index:0,score:0,missed:[]};
+
+  const questions=parseQuizText(data.response);
+  activeQuiz={questions,index:0,score:0,missed:[]};
   renderQuizQuestion(card);
+
  }catch(error){
   console.error("Errore quiz:",error);
   card.textContent="Non sono riuscito a preparare il quiz. Riprova tra poco oppure modifica l'argomento. ("+error.message+")";
@@ -850,41 +892,83 @@ async function beginInteractiveQuiz(topic,level){
 function renderQuizQuestion(card){
  const q=activeQuiz.questions[activeQuiz.index];
  card.innerHTML="";
- const progress=document.createElement("div");progress.className="quiz-progress";progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
- const title=document.createElement("h3");title.className="quiz-question";title.textContent=q.question;
+ const progress=document.createElement("div");
+ progress.className="quiz-progress";
+ progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
+
+ const title=document.createElement("h3");
+ title.className="quiz-question";
+ title.textContent=q.question;
  card.append(progress,title);
- const feedback=document.createElement("div");feedback.className="quiz-feedback hidden";
+
+ const feedback=document.createElement("div");
+ feedback.className="quiz-feedback hidden";
+
  q.options.forEach(option=>{
-  const b=document.createElement("button");b.type="button";b.className="quiz-option";b.textContent=option.text;
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="quiz-option";
+  b.textContent=option.text;
+
   b.addEventListener("click",()=>{
    card.querySelectorAll(".quiz-option").forEach(x=>x.disabled=true);
    const correct=option.correct===true;
    if(correct)activeQuiz.score++;
    else activeQuiz.missed.push(q.topic||q.question);
-   q.options.forEach((o,i)=>{const btn=card.querySelectorAll(".quiz-option")[i];if(o.correct)btn.classList.add("correct");else if(o===option)btn.classList.add("wrong")});
+
+   q.options.forEach((o,i)=>{
+    const btn=card.querySelectorAll(".quiz-option")[i];
+    if(o.correct)btn.classList.add("correct");
+    else if(o===option)btn.classList.add("wrong");
+   });
+
    feedback.classList.remove("hidden");
    const right=q.options.find(o=>o.correct===true);
-   feedback.textContent=(correct?"✅ Esatto! ":"❌ Non proprio. ")+option.explanation+(correct?"":" La risposta corretta è: "+right.text+". "+right.explanation);
+   feedback.textContent=(correct?"✅ Esatto! ":"❌ Non proprio. ")+option.explanation+
+    (correct?"":" La risposta corretta è: "+right.text+". "+right.explanation);
    next.classList.remove("hidden");
   });
+
   card.appendChild(b);
  });
+
  card.appendChild(feedback);
- const next=document.createElement("button");next.type="button";next.className="primary quiz-next hidden";next.textContent=activeQuiz.index===4?"Vedi il risultato":"Prossima domanda ➜";
+
+ const next=document.createElement("button");
+ next.type="button";
+ next.className="primary quiz-next hidden";
+ next.textContent=activeQuiz.index===4?"Vedi il risultato":"Prossima domanda ➜";
+
  next.addEventListener("click",()=>{
   activeQuiz.index++;
   if(activeQuiz.index<activeQuiz.questions.length)renderQuizQuestion(card);
   else renderQuizResult(card);
  });
+
  card.appendChild(next);
 }
 
 function renderQuizResult(card){
  card.innerHTML="";
- const title=document.createElement("h3");title.className="quiz-question";title.textContent="Quiz completato! 🎉";
- const score=document.createElement("p");score.className="quiz-progress";score.textContent=`Hai ottenuto ${activeQuiz.score} risposte corrette su 5.`;
- const detail=document.createElement("p");detail.className="quiz-feedback";detail.textContent=activeQuiz.missed.length?"Argomenti da ripassare: "+[...new Set(activeQuiz.missed)].join("; "):"Ottimo lavoro: hai risposto correttamente a tutte le domande!";
- const again=document.createElement("button");again.className="primary quiz-next";again.textContent="Crea un altro quiz";again.onclick=()=>showPanel("student-quiz");
+ const title=document.createElement("h3");
+ title.className="quiz-question";
+ title.textContent="Quiz completato! 🎉";
+
+ const score=document.createElement("p");
+ score.className="quiz-progress";
+ score.textContent=`Hai ottenuto ${activeQuiz.score} risposte corrette su 5.`;
+
+ const detail=document.createElement("p");
+ detail.className="quiz-feedback";
+ detail.textContent=activeQuiz.missed.length
+  ?"Argomenti da ripassare: "+[...new Set(activeQuiz.missed)].join("; ")
+  :"Ottimo lavoro: hai risposto correttamente a tutte le domande!";
+
+ const again=document.createElement("button");
+ again.className="primary quiz-next";
+ again.textContent="Crea un altro quiz";
+ again.onclick=()=>showPanel("student-quiz");
+
  card.append(title,score,detail,again);
  activeQuiz=null;
 }
