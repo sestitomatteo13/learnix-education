@@ -159,36 +159,33 @@ button{cursor:pointer;border:0}
   </div>
   <div class="hero-card">
    <div class="hero-sphere"></div>
-   <h2>Ti presento LUMI</h2>
-   <p>Il tuo assistente per imparare, un passo alla volta.</p>
+   <h2>Ti presentiamo LUMI</h2>
+   <p>Il tuo assistente intelligente per imparare e creare.</p>
   </div>
  </div>
 </section>
-
 <section id="auth" class="hidden">
  <div class="auth-card">
   <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
   <h1 id="auth-title">Accedi</h1>
-  <p class="auth-subtitle" id="auth-subtitle">Bentornato!</p>
-  <form onsubmit="handleAuth(event)">
+  <p class="auth-subtitle" id="auth-subtitle">Bentornato! Accedi al tuo spazio LEARNIX.</p>
+  <form id="auth-form" onsubmit="handleAuth(event)">
    <div class="field hidden" id="name-field">
-    <label for="auth-name">Nome</label>
-    <input id="auth-name" type="text" placeholder="Il tuo nome">
+    <label>Nome</label><input id="auth-name" type="text">
    </div>
    <div class="field">
-    <label for="auth-email">Email</label>
-    <input id="auth-email" type="email" required placeholder="nome@email.com">
+    <label>Email</label><input id="auth-email" type="email" required>
    </div>
    <div class="field">
-    <label for="auth-password">Password</label>
-    <input id="auth-password" type="password" required minlength="6" placeholder="Almeno 6 caratteri">
+    <label>Password</label><input id="auth-password" type="password" minlength="6" required>
    </div>
-   <button class="primary" id="auth-submit" type="submit">Accedi</button>
+   <button class="primary" id="auth-submit">Accedi</button>
   </form>
-  <p class="auth-switch"><span id="auth-switch-text">Non hai un account?</span>
+  <div class="auth-switch"><span id="auth-switch-text">Non hai un account?</span>
    <button class="text-button" id="auth-switch-button" onclick="toggleAuth()">Registrati</button>
-  </p>
+  </div>
   <p class="status-message" id="auth-status"></p>
+  <p style="text-align:center;margin-top:18px"><button class="text-button" onclick="showLanding()">← Torna alla pagina iniziale</button></p>
  </div>
 </section>
 
@@ -260,10 +257,10 @@ button{cursor:pointer;border:0}
     <h1 class="welcome">Area Professore</h1><p class="page-description">Prepara materiali didattici con LUMI.</p>
     <div class="grid">
      <div class="card"><div class="card-icon">🔵</div><h3>LUMI Professore</h3><p>Prepara lezioni e attività.</p><button class="primary" onclick="showPanel('teacher-lumi')">Apri LUMI</button></div>
-     <div class="card"><div class="card-icon">📝</div><h3>Verifiche</h3><p>Prepara verifiche e soluzioni.</p><button class="secondary" onclick="startTeacherTask('quiz')">Crea verifica</button></div>
-     <div class="card"><div class="card-icon">🧠</div><h3>Mappe</h3><p>Crea mappe concettuali.</p><button class="secondary" onclick="startTeacherTask('map')">Crea mappa</button></div>
+     <div class="card"><div class="card-icon">📝</div><h3>Verifiche</h3><p>Prepara verifiche e soluzioni.</p><button class="secondary" onclick="startTeacherTask('verification')">Crea verifica</button></div>
     </div>
     <div class="grid two" style="margin-top:17px">
+     <div class="card"><h3>❓ Quiz</h3><p>Prepara quiz didattici con domande e risposte.</p><button class="secondary" onclick="startTeacherTask('quiz')">Crea quiz</button></div>
      <div class="card"><h3>📄 Documenti</h3><p>Schede ed esercizi.</p><button class="secondary" onclick="startTeacherTask('document')">Crea documento</button></div>
      <div class="card"><h3>💡 Lezioni</h3><p>Prepara spiegazioni.</p><button class="secondary" onclick="startTeacherTask('explanation')">Prepara lezione</button></div>
      <div class="card"><h3>📽 Presentazioni</h3><p>Crea vere slide.</p><button class="secondary" onclick="startTeacherTask('slides')">Crea presentazione</button></div>
@@ -311,6 +308,7 @@ const LUMI_WORKER_URL="https://learnix-lumi.matteosestito27.workers.dev/";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,currentRole=null,isRegister=false,authBusy=false;
 let activeTeacherTask=null;
+let teacherTaskReady=false;
 const chatHistory={student:[],teacher:[]};
 const activity={studentMessages:0,studentQuizzes:0};
 let lastStudentTopic="";
@@ -469,7 +467,6 @@ function materialTitle(text){
  const lines=(text||"").split("\n").map(x=>x.trim()).filter(Boolean);
  return (lines[0]||"Materiale didattico LEARNIX").replace(/^#+\s*/,"").replace(/\*/g,"").slice(0,90);
 }
-
 /* PROMPT DI QUALITÀ: LUMI deve controllare le risposte */
 const qualityRules=`
 REGOLE OBBLIGATORIE DI QUALITÀ:
@@ -486,11 +483,11 @@ REGOLE OBBLIGATORIE DI QUALITÀ:
 `;
 
 const taskRules={
- quiz:`Crea una verifica completa. Inserisci titolo, materia, classe, nome, data, istruzioni, domande numerate, punteggi, totale e criteri di valutazione. Aggiungi alla fine SOLUZIONI PER IL DOCENTE. Verifica che ogni soluzione risponda alla domanda corrispondente.`,
- map:`Crea una mappa concettuale. Inizia con "Concetto centrale:". Usa 4-7 rami principali con titoli brevi e sotto-concetti a punti elenco. Ogni ramo deve essere distinto. Usa collegamenti e parole-legame corretti. Evita ripetizioni.`,
- document:`Crea un documento didattico pronto per l'uso: titolo, destinatari, obiettivi, spiegazione, istruzioni, attività, esercizi e spazio per le risposte. Separa le soluzioni per il docente.`,
- explanation:`Prepara una lezione completa: titolo, destinatari, obiettivi, introduzione, spiegazione progressiva, esempi, date e fatti verificati, riepilogo, domande finali e soluzioni per il docente.`,
- slides:`Crea una presentazione di 5-8 slide. Per ogni slide usa il formato: SLIDE 1: titolo; testo breve; 3-5 punti chiave; suggerimento immagine. Una slide deve avere un solo argomento centrale. Concludi con riepilogo.`
+ verification:`STRUMENTO: VERIFICA. Conduci prima una breve intervista al docente. Raccogli: materia, classe, argomento, durata, numero di domande e tipologie desiderate. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON generare la verifica finché non hai raccolto tutti questi dati. Quando sono tutti disponibili, crea la verifica completa con titolo, istruzioni, domande numerate, punteggi, totale, criteri di valutazione e soluzioni per il docente. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
+ quiz:`STRUMENTO: QUIZ. Conduci prima una breve intervista al docente. Raccogli: materia, classe/livello, argomento, numero di domande e difficoltà. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON generare il quiz finché non hai raccolto tutti questi dati. Poi crea il quiz con domande numerate, 4 opzioni per domanda e una sola risposta corretta. Metti le soluzioni e le spiegazioni in una sezione separata per il docente. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
+ document:`STRUMENTO: DOCUMENTO. Conduci prima una breve intervista al docente. Raccogli: materia, classe/destinatari, argomento, tipo di documento (scheda, esercizi o altro) e obiettivo. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON creare il documento finché non hai raccolto tutti i dati. Poi produci il documento pronto all'uso, con spiegazione/istruzioni, attività ed esercizi adeguati. Se ci sono soluzioni, separale in una sezione per il docente. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
+ explanation:`STRUMENTO: LEZIONE. Conduci prima una breve intervista al docente. Raccogli: materia, classe, argomento, durata prevista e obiettivo della lezione. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON preparare la lezione finché non hai raccolto tutti i dati. Poi crea una lezione completa con obiettivi, introduzione, spiegazione progressiva, esempi, riepilogo e domande finali. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
+ slides:`STRUMENTO: PRESENTAZIONE. Conduci prima una breve intervista al docente. Raccogli: materia, classe/destinatari, argomento, numero di slide (tra 5 e 8) e stile/obiettivo. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON creare le slide finché non hai raccolto tutti i dati. Poi crea la presentazione usando per ogni diapositiva il formato SLIDE 1: titolo, testo breve, 3-5 punti chiave e suggerimento immagine. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`
 };
 
 async function sendMessage(role){
@@ -508,9 +505,14 @@ async function sendMessage(role){
 
  let prompt;
  if(role==="teacher"){
-  prompt=`Agisci come assistente didattico professionale per docenti. ${qualityRules}
-  ${activeTeacherTask?taskRules[activeTeacherTask]:""}
-  Richiesta del docente: ${text}`;
+  prompt=activeTeacherTask
+   ? `Agisci come assistente didattico professionale per docenti. ${qualityRules}
+${taskRules[activeTeacherTask]}
+Conversazione con il docente: ${text}
+Segui lo stato della conversazione: se manca anche un solo dato richiesto, fai una sola domanda e NON produrre il materiale. Se tutti i dati sono già stati raccolti, genera il materiale completo e termina con [[MATERIALE_COMPLETO]].`
+   : `Agisci come assistente didattico professionale per docenti. ${qualityRules}
+Aiuta il docente nella richiesta, chiedendo chiarimenti quando servono. Non creare automaticamente verifiche, quiz, documenti, lezioni o presentazioni se non sono stati richiesti.
+Richiesta del docente: ${text}`;
  }else{
   prompt=`Agisci come tutor didattico. ${qualityRules}
   Spiega con chiarezza e con esempi adatti allo studente. Aiutalo a capire passo dopo passo.
@@ -535,19 +537,21 @@ async function sendMessage(role){
 
   if(role==="student"){
    lastStudentTopic=text;
-   if(isStudyExplanation(text,answer)){
-    const action=document.createElement("button");
-    action.className="secondary study-action";
-    action.textContent="Ho capito! · Inizia un quiz";
-    action.onclick=()=>startQuizFromExplanation(lastStudentTopic);
-    messages.appendChild(action);
-   }
+   const action=document.createElement("button");
+   action.className="secondary study-action";
+   action.textContent="Ho capito! · Inizia un quiz";
+   action.onclick=()=>startQuizFromExplanation(lastStudentTopic);
+   messages.appendChild(action);
   }
 
   if(role==="teacher"){
-   const type=activeTeacherTask||detectMaterialType(text,answer);
-   saveTeacherMaterial(answer,type);
-   activeTeacherTask=null;
+   if(activeTeacherTask && answer.includes("[[MATERIALE_COMPLETO]]")){
+    const cleanAnswer=answer.replace(/\[\[MATERIALE_COMPLETO\]\]/g,"").trim();
+    reply.textContent=cleanAnswer;
+    saveTeacherMaterial(cleanAnswer,activeTeacherTask);
+    activeTeacherTask=null;
+    teacherTaskReady=false;
+   }
   }else{
    activity.studentMessages++;
   }
@@ -639,7 +643,6 @@ async function downloadPowerPoint(item){
   await pptx.writeFile({fileName:safeFileName(item.title)+".pptx"});
  }catch(e){console.error(e);alert("Errore nella creazione del PowerPoint: "+e.message)}
 }
-
 function parseSlides(text){
  const lines=(text||"").split(/\r?\n/);
  const slides=[];
@@ -790,16 +793,6 @@ function downloadBlob(blob,name){
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function isStudyExplanation(prompt,answer){
- const request=String(prompt||"").toLowerCase();
- const response=String(answer||"").trim();
- if(response.length<260)return false;
- if(/\b(quiz|verifica|test|interrogazione|domande a risposta|esercizio|esercizi)\b/.test(request))return false;
- if(/^(ciao|salve|buongiorno|buonasera|grazie|ok|va bene|perfetto)[!.?\s]*$/i.test(request))return false;
- const cues=/\b(significa|si chiama|in pratica|per esempio|ad esempio|perché|quindi|in altre parole|si verifica|è importante|consiste|si divide|è formato|sono|è un)\b/i;
- const structure=/\n\s*\n|(?:^|\n)\s*(?:#{1,3}\s|\d+[.)]\s|[-•]\s)/.test(response);
- return cues.test(response)||structure;
-}
 
 /* QUIZ STUDENTE: domande gestite una alla volta dalla pagina */
 function startQuizFromExplanation(topic){
@@ -819,32 +812,6 @@ async function createStudentQuiz(){
  beginInteractiveQuiz(topic,level||"da concordare");
 }
 
-function parseQuizText(raw){
- const text=String(raw||"").replace(/```[\s\S]*?\n|```/g,"").trim();
- const blocks=text.split(/(?=DOMANDA\s*\d+\s*[:.)-])/i).filter(x=>/^DOMANDA\s*\d+/i.test(x.trim()));
- if(blocks.length!==5)throw new Error("LUMI ha restituito "+blocks.length+" domande invece di 5.");
- return blocks.map((block,index)=>{
-  const questionMatch=block.match(/^DOMANDA\s*\d+\s*[:.)-]\s*([\s\S]*?)(?=\n\s*A\s*[).:-])/i);
-  const question=(questionMatch?questionMatch[1]:"").trim();
-  const options=[];
-  for(const letter of ["A","B","C","D"]){
-   const re=new RegExp("(?:^|\\n)\\s*"+letter+"\\s*[).:-]\\s*([\\s\\S]*?)(?=\\n\\s*[A-D]\\s*[).:-]|\\n\\s*(?:CORRETTA|RISPOSTA CORRETTA|SPIEGAZIONE|ARGOMENTO)\\s*[:=-]|$)","i");
-   const m=block.match(re);
-   if(!m)throw new Error("Manca l'opzione "+letter+" nella domanda "+(index+1)+".");
-   options.push({text:m[1].trim(),correct:false,explanation:""});
-  }
-  const correctMatch=block.match(/(?:CORRETTA|RISPOSTA CORRETTA)\s*[:=-]\s*([A-D])/i);
-  if(!question||!correctMatch)throw new Error("La domanda "+(index+1)+" è incompleta.");
-  const correctIndex="ABCD".indexOf(correctMatch[1].toUpperCase());
-  options[correctIndex].correct=true;
-  const explanationMatch=block.match(/SPIEGAZIONE\s*[:=-]\s*([\s\S]*?)(?=\n\s*ARGOMENTO\s*[:=-]|$)/i);
-  const topicMatch=block.match(/ARGOMENTO\s*[:=-]\s*([\s\S]*)$/i);
-  const explanation=(explanationMatch?explanationMatch[1]:"Risposta corretta.").trim();
-  options.forEach(o=>o.explanation=explanation);
-  return {question,options,topic:(topicMatch?topicMatch[1]:question).trim()};
- });
-}
-
 async function beginInteractiveQuiz(topic,level){
  const messages=$("student-messages");
  const card=document.createElement("div");
@@ -853,35 +820,21 @@ async function beginInteractiveQuiz(topic,level){
  messages.appendChild(card);
  messages.scrollTop=messages.scrollHeight;
  activeQuiz=null;
- const prompt=`Crea un quiz scolastico in italiano su: ${String(topic||"argomento").slice(0,180)}. Livello: ${String(level||"scolastico").slice(0,60)}.
- Scrivi ESATTAMENTE 5 domande. Per ciascuna usa SOLO questo formato:
- DOMANDA 1: domanda breve?
- A) risposta
- B) risposta
- C) risposta
- D) risposta
- CORRETTA: A
- SPIEGAZIONE: una frase breve che spiega la risposta corretta
- ARGOMENTO: concetto
- Ripeti fino a DOMANDA 5. Quattro opzioni brevi e una sola corretta per domanda. Distribuisci le lettere corrette. Niente introduzioni, conclusioni, JSON, markdown o testo extra. Controlla l'esattezza delle risposte.`;
+ const prompt=`Prepara ESATTAMENTE 5 domande di quiz per uno studente sull'argomento: ${topic}. Livello: ${level}. Rispondi ESCLUSIVAMENTE con JSON valido, senza markdown, senza testo prima o dopo, con questa struttura: {"questions":[{"question":"testo della domanda","options":[{"text":"opzione A","correct":false,"explanation":"breve spiegazione"},{"text":"opzione B","correct":true,"explanation":"breve spiegazione"},{"text":"opzione C","correct":false,"explanation":"breve spiegazione"},{"text":"opzione D","correct":false,"explanation":"breve spiegazione"}],"topic":"concetto verificato"}]}. Ogni domanda deve avere esattamente 4 opzioni e una sola corretta. Distribuisci la posizione della risposta corretta. Le domande e le soluzioni devono essere scientificamente/fattualmente corrette, chiare e adatte al livello. Non aggiungere punteggi o risposte fuori dal JSON.`;
  try{
-  let response,data;
-  for(let attempt=0;attempt<2;attempt++){
-   response=await fetch(LUMI_WORKER_URL,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({messages:[{role:"user",content:prompt}]})
-   });
-   if(response.ok){
-    data=await response.json();
-    break;
-   }
-   if(response.status!==502||attempt===1)throw new Error("Servizio AI non disponibile. Codice "+response.status);
-   await new Promise(resolve=>setTimeout(resolve,1200));
+  const response=await fetch(LUMI_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})});
+  if(!response.ok)throw new Error("Servizio AI non disponibile. Codice "+response.status);
+  const data=await response.json();
+  if(typeof data.response!=="string")throw new Error("Risposta LUMI non valida.");
+  let raw=data.response.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"");
+  const first=raw.indexOf("{");const last=raw.lastIndexOf("}");
+  if(first<0||last<first)throw new Error("LUMI non ha restituito un quiz nel formato richiesto.");
+  const parsed=JSON.parse(raw.slice(first,last+1));
+  if(!Array.isArray(parsed.questions)||parsed.questions.length!==5)throw new Error("Il quiz non contiene esattamente 5 domande.");
+  for(const q of parsed.questions){
+   if(!q.question||!Array.isArray(q.options)||q.options.length!==4||q.options.filter(o=>o.correct===true).length!==1||q.options.some(o=>!o.text||!o.explanation))throw new Error("Una domanda del quiz non è completa o non ha una sola risposta corretta.");
   }
-  if(!data||typeof data.response!=="string"||!data.response.trim())throw new Error("Risposta LUMI non valida.");
-  const questions=parseQuizText(data.response);
-  activeQuiz={questions,index:0,score:0,missed:[]};
+  activeQuiz={questions:parsed.questions,index:0,score:0,missed:[]};
   renderQuizQuestion(card);
  }catch(error){
   console.error("Errore quiz:",error);
@@ -930,18 +883,23 @@ function renderQuizResult(card){
  card.append(title,score,detail,again);
  activeQuiz=null;
 }
+
 /* STRUMENTI PROFESSORE */
 function startTeacherTask(type){
  const prompts={
-  quiz:"Aiutami a preparare una verifica. Prima chiedimi materia, classe, argomento e durata. Poi crea domande numerate, punteggi e soluzioni abbinate una per una.",
-  map:"Voglio una mappa concettuale. Prima chiedimi materia, classe e argomento. Usa un concetto centrale, 4-7 rami principali e sotto-concetti con parole-legame.",
-  document:"Aiutami a creare una scheda didattica. Prima chiedimi materia, classe, argomento e obiettivo. Includi spiegazione, attività, esercizi e soluzioni separate.",
-  explanation:"Aiutami a preparare una lezione. Prima chiedimi materia, classe e argomento. Includi obiettivi, spiegazione, esempi, riepilogo e domande.",
-  slides:"Crea una presentazione didattica di 5-8 slide. Prima chiedimi materia, classe e argomento. Ogni slide deve avere titolo, testo breve, punti chiave e suggerimento immagine. Scrivi esattamente SLIDE 1: titolo, SLIDE 2: titolo e così via."
+  verification:"Vorrei preparare una verifica. Guidami con alcune domande per raccogliere tutte le informazioni necessarie.",
+  quiz:"Vorrei preparare un quiz. Guidami con alcune domande per raccogliere tutte le informazioni necessarie.",
+  document:"Vorrei preparare un documento didattico. Guidami con alcune domande per raccogliere tutte le informazioni necessarie.",
+  explanation:"Vorrei preparare una lezione. Guidami con alcune domande per raccogliere tutte le informazioni necessarie.",
+  slides:"Vorrei preparare una presentazione. Guidami con alcune domande per raccogliere tutte le informazioni necessarie."
  };
  activeTeacherTask=type;
+ teacherTaskReady=false;
+ chatHistory.teacher=[];
+ const messages=$("teacher-messages");
+ messages.innerHTML='<div class="chat-message lumi">Ciao Professore! 💙 Ti farò alcune domande e preparerò il materiale solo dopo aver raccolto le informazioni necessarie.</div>';
  showPanel("teacher-lumi");
- $("teacher-input").value=prompts[type]||"Prepara un materiale didattico.";
+ $("teacher-input").value=prompts[type]||"Vorrei preparare un materiale didattico. Fammi prima le domande necessarie.";
  $("teacher-input").focus();
 }
 
@@ -977,6 +935,3 @@ initializeApp();
 </script>
 </body>
 </html>
-
-
- 
