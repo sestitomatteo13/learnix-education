@@ -159,8 +159,8 @@ button{cursor:pointer;border:0}
   </div>
   <div class="hero-card">
    <div class="hero-sphere"></div>
-   <h2>Ti presentiamo LUMI</h2>
-   <p>Il tuo assistente intelligente per imparare e creare.</p>
+   <h2>Ti presento LUMI</h2>
+   <p>Il tuo assistente per imparare, un passo alla volta.</p>
   </div>
  </div>
 </section>
@@ -169,26 +169,29 @@ button{cursor:pointer;border:0}
  <div class="auth-card">
   <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
   <h1 id="auth-title">Accedi</h1>
-  <p class="auth-subtitle" id="auth-subtitle">Bentornato! Accedi al tuo spazio LEARNIX.</p>
-  <form id="auth-form" onsubmit="handleAuth(event)">
+  <p class="auth-subtitle" id="auth-subtitle">Bentornato!</p>
+  <form onsubmit="handleAuth(event)">
    <div class="field hidden" id="name-field">
-    <label>Nome</label><input id="auth-name" type="text">
+    <label for="auth-name">Nome</label>
+    <input id="auth-name" type="text" placeholder="Il tuo nome">
    </div>
    <div class="field">
-    <label>Email</label><input id="auth-email" type="email" required>
+    <label for="auth-email">Email</label>
+    <input id="auth-email" type="email" required placeholder="nome@email.com">
    </div>
    <div class="field">
-    <label>Password</label><input id="auth-password" type="password" minlength="6" required>
+    <label for="auth-password">Password</label>
+    <input id="auth-password" type="password" required minlength="6" placeholder="Almeno 6 caratteri">
    </div>
-   <button class="primary" id="auth-submit">Accedi</button>
+   <button class="primary" id="auth-submit" type="submit">Accedi</button>
   </form>
-  <div class="auth-switch"><span id="auth-switch-text">Non hai un account?</span>
+  <p class="auth-switch"><span id="auth-switch-text">Non hai un account?</span>
    <button class="text-button" id="auth-switch-button" onclick="toggleAuth()">Registrati</button>
-  </div>
+  </p>
   <p class="status-message" id="auth-status"></p>
-  <p style="text-align:center;margin-top:18px"><button class="text-button" onclick="showLanding()">← Torna alla pagina iniziale</button></p>
  </div>
 </section>
+
 <section id="app" class="hidden">
  <header class="topbar">
   <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
@@ -380,6 +383,7 @@ async function loadUserArea(){
  currentRole=currentUser?.user_metadata?.role||null;
  if(!currentRole)showRoleSelection();else setupDashboard();
 }
+
 function showRoleSelection(){
  $("landing").classList.add("hidden");$("auth").classList.add("hidden");$("app").classList.remove("hidden");
  $("student-menu").classList.add("hidden");$("teacher-menu").classList.add("hidden");
@@ -774,6 +778,7 @@ function formatTextHTML(text){
   return `<p>${escapeHTML(s.replace(/\*\*/g,""))}</p>`;
  }).join("");
 }
+
 function escapeHTML(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -785,7 +790,6 @@ function downloadBlob(blob,name){
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-
 function isStudyExplanation(prompt,answer){
  const request=String(prompt||"").toLowerCase();
  const response=String(answer||"").trim();
@@ -819,29 +823,23 @@ function parseQuizText(raw){
  const text=String(raw||"").replace(/```[\s\S]*?\n|```/g,"").trim();
  const blocks=text.split(/(?=DOMANDA\s*\d+\s*[:.)-])/i).filter(x=>/^DOMANDA\s*\d+/i.test(x.trim()));
  if(blocks.length!==5)throw new Error("LUMI ha restituito "+blocks.length+" domande invece di 5.");
-
  return blocks.map((block,index)=>{
   const questionMatch=block.match(/^DOMANDA\s*\d+\s*[:.)-]\s*([\s\S]*?)(?=\n\s*A\s*[).:-])/i);
   const question=(questionMatch?questionMatch[1]:"").trim();
   const options=[];
-
   for(const letter of ["A","B","C","D"]){
    const re=new RegExp("(?:^|\\n)\\s*"+letter+"\\s*[).:-]\\s*([\\s\\S]*?)(?=\\n\\s*[A-D]\\s*[).:-]|\\n\\s*(?:CORRETTA|RISPOSTA CORRETTA|SPIEGAZIONE|ARGOMENTO)\\s*[:=-]|$)","i");
    const m=block.match(re);
    if(!m)throw new Error("Manca l'opzione "+letter+" nella domanda "+(index+1)+".");
    options.push({text:m[1].trim(),correct:false,explanation:""});
   }
-
   const correctMatch=block.match(/(?:CORRETTA|RISPOSTA CORRETTA)\s*[:=-]\s*([A-D])/i);
   if(!question||!correctMatch)throw new Error("La domanda "+(index+1)+" è incompleta.");
-
   const correctIndex="ABCD".indexOf(correctMatch[1].toUpperCase());
   options[correctIndex].correct=true;
-
   const explanationMatch=block.match(/SPIEGAZIONE\s*[:=-]\s*([\s\S]*?)(?=\n\s*ARGOMENTO\s*[:=-]|$)/i);
   const topicMatch=block.match(/ARGOMENTO\s*[:=-]\s*([\s\S]*)$/i);
   const explanation=(explanationMatch?explanationMatch[1]:"Risposta corretta.").trim();
-
   options.forEach(o=>o.explanation=explanation);
   return {question,options,topic:(topicMatch?topicMatch[1]:question).trim()};
  });
@@ -855,34 +853,36 @@ async function beginInteractiveQuiz(topic,level){
  messages.appendChild(card);
  messages.scrollTop=messages.scrollHeight;
  activeQuiz=null;
-
- const prompt=`Prepara ESATTAMENTE 5 domande a scelta multipla per uno studente sull'argomento: ${topic}. Livello: ${level}. Rispondi in testo semplice, senza JSON, senza markdown e senza introduzioni. Rispetta ESATTAMENTE questo schema per tutte e cinque le domande, lasciando ogni campo su una riga separata:
-DOMANDA 1: testo della domanda
-A) testo opzione A
-B) testo opzione B
-C) testo opzione C
-D) testo opzione D
-CORRETTA: B
-SPIEGAZIONE: breve spiegazione del perché la risposta indicata è corretta
-ARGOMENTO: concetto verificato
-Ripeti lo schema numerando DOMANDA 2, DOMANDA 3, DOMANDA 4 e DOMANDA 5. Ogni domanda deve avere esattamente quattro opzioni e una sola risposta corretta. Distribuisci le risposte corrette tra A, B, C e D. Non inserire righe aggiuntive, non usare elenchi diversi da A), B), C), D), e non andare a capo dentro il testo di una singola opzione. Controlla che tutte le risposte siano fattualmente corrette e adatte al livello.`;
-
+ const prompt=`Crea un quiz scolastico in italiano su: ${String(topic||"argomento").slice(0,180)}. Livello: ${String(level||"scolastico").slice(0,60)}.
+ Scrivi ESATTAMENTE 5 domande. Per ciascuna usa SOLO questo formato:
+ DOMANDA 1: domanda breve?
+ A) risposta
+ B) risposta
+ C) risposta
+ D) risposta
+ CORRETTA: A
+ SPIEGAZIONE: una frase breve che spiega la risposta corretta
+ ARGOMENTO: concetto
+ Ripeti fino a DOMANDA 5. Quattro opzioni brevi e una sola corretta per domanda. Distribuisci le lettere corrette. Niente introduzioni, conclusioni, JSON, markdown o testo extra. Controlla l'esattezza delle risposte.`;
  try{
-  const response=await fetch(LUMI_WORKER_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:[{role:"user",content:prompt}]})
-  });
-
-  if(!response.ok)throw new Error("Servizio AI non disponibile. Codice "+response.status);
-
-  const data=await response.json();
-  if(typeof data.response!=="string")throw new Error("Risposta LUMI non valida.");
-
+  let response,data;
+  for(let attempt=0;attempt<2;attempt++){
+   response=await fetch(LUMI_WORKER_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({messages:[{role:"user",content:prompt}]})
+   });
+   if(response.ok){
+    data=await response.json();
+    break;
+   }
+   if(response.status!==502||attempt===1)throw new Error("Servizio AI non disponibile. Codice "+response.status);
+   await new Promise(resolve=>setTimeout(resolve,1200));
+  }
+  if(!data||typeof data.response!=="string"||!data.response.trim())throw new Error("Risposta LUMI non valida.");
   const questions=parseQuizText(data.response);
   activeQuiz={questions,index:0,score:0,missed:[]};
   renderQuizQuestion(card);
-
  }catch(error){
   console.error("Errore quiz:",error);
   card.textContent="Non sono riuscito a preparare il quiz. Riprova tra poco oppure modifica l'argomento. ("+error.message+")";
@@ -892,87 +892,44 @@ Ripeti lo schema numerando DOMANDA 2, DOMANDA 3, DOMANDA 4 e DOMANDA 5. Ogni dom
 function renderQuizQuestion(card){
  const q=activeQuiz.questions[activeQuiz.index];
  card.innerHTML="";
- const progress=document.createElement("div");
- progress.className="quiz-progress";
- progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
-
- const title=document.createElement("h3");
- title.className="quiz-question";
- title.textContent=q.question;
+ const progress=document.createElement("div");progress.className="quiz-progress";progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
+ const title=document.createElement("h3");title.className="quiz-question";title.textContent=q.question;
  card.append(progress,title);
-
- const feedback=document.createElement("div");
- feedback.className="quiz-feedback hidden";
-
+ const feedback=document.createElement("div");feedback.className="quiz-feedback hidden";
  q.options.forEach(option=>{
-  const b=document.createElement("button");
-  b.type="button";
-  b.className="quiz-option";
-  b.textContent=option.text;
-
+  const b=document.createElement("button");b.type="button";b.className="quiz-option";b.textContent=option.text;
   b.addEventListener("click",()=>{
    card.querySelectorAll(".quiz-option").forEach(x=>x.disabled=true);
    const correct=option.correct===true;
    if(correct)activeQuiz.score++;
    else activeQuiz.missed.push(q.topic||q.question);
-
-   q.options.forEach((o,i)=>{
-    const btn=card.querySelectorAll(".quiz-option")[i];
-    if(o.correct)btn.classList.add("correct");
-    else if(o===option)btn.classList.add("wrong");
-   });
-
+   q.options.forEach((o,i)=>{const btn=card.querySelectorAll(".quiz-option")[i];if(o.correct)btn.classList.add("correct");else if(o===option)btn.classList.add("wrong")});
    feedback.classList.remove("hidden");
    const right=q.options.find(o=>o.correct===true);
-   feedback.textContent=(correct?"✅ Esatto! ":"❌ Non proprio. ")+option.explanation+
-    (correct?"":" La risposta corretta è: "+right.text+". "+right.explanation);
+   feedback.textContent=(correct?"✅ Esatto! ":"❌ Non proprio. ")+option.explanation+(correct?"":" La risposta corretta è: "+right.text+". "+right.explanation);
    next.classList.remove("hidden");
   });
-
   card.appendChild(b);
  });
-
  card.appendChild(feedback);
-
- const next=document.createElement("button");
- next.type="button";
- next.className="primary quiz-next hidden";
- next.textContent=activeQuiz.index===4?"Vedi il risultato":"Prossima domanda ➜";
-
+ const next=document.createElement("button");next.type="button";next.className="primary quiz-next hidden";next.textContent=activeQuiz.index===4?"Vedi il risultato":"Prossima domanda ➜";
  next.addEventListener("click",()=>{
   activeQuiz.index++;
   if(activeQuiz.index<activeQuiz.questions.length)renderQuizQuestion(card);
   else renderQuizResult(card);
  });
-
  card.appendChild(next);
 }
 
 function renderQuizResult(card){
  card.innerHTML="";
- const title=document.createElement("h3");
- title.className="quiz-question";
- title.textContent="Quiz completato! 🎉";
-
- const score=document.createElement("p");
- score.className="quiz-progress";
- score.textContent=`Hai ottenuto ${activeQuiz.score} risposte corrette su 5.`;
-
- const detail=document.createElement("p");
- detail.className="quiz-feedback";
- detail.textContent=activeQuiz.missed.length
-  ?"Argomenti da ripassare: "+[...new Set(activeQuiz.missed)].join("; ")
-  :"Ottimo lavoro: hai risposto correttamente a tutte le domande!";
-
- const again=document.createElement("button");
- again.className="primary quiz-next";
- again.textContent="Crea un altro quiz";
- again.onclick=()=>showPanel("student-quiz");
-
+ const title=document.createElement("h3");title.className="quiz-question";title.textContent="Quiz completato! 🎉";
+ const score=document.createElement("p");score.className="quiz-progress";score.textContent=`Hai ottenuto ${activeQuiz.score} risposte corrette su 5.`;
+ const detail=document.createElement("p");detail.className="quiz-feedback";detail.textContent=activeQuiz.missed.length?"Argomenti da ripassare: "+[...new Set(activeQuiz.missed)].join("; "):"Ottimo lavoro: hai risposto correttamente a tutte le domande!";
+ const again=document.createElement("button");again.className="primary quiz-next";again.textContent="Crea un altro quiz";again.onclick=()=>showPanel("student-quiz");
  card.append(title,score,detail,again);
  activeQuiz=null;
 }
-
 /* STRUMENTI PROFESSORE */
 function startTeacherTask(type){
  const prompts={
@@ -1020,3 +977,6 @@ initializeApp();
 </script>
 </body>
 </html>
+
+
+ 
