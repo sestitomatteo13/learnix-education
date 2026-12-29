@@ -164,6 +164,7 @@ button{cursor:pointer;border:0}
   </div>
  </div>
 </section>
+
 <section id="auth" class="hidden">
  <div class="auth-card">
   <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
@@ -467,6 +468,7 @@ function materialTitle(text){
  const lines=(text||"").split("\n").map(x=>x.trim()).filter(Boolean);
  return (lines[0]||"Materiale didattico LEARNIX").replace(/^#+\s*/,"").replace(/\*/g,"").slice(0,90);
 }
+
 /* PROMPT DI QUALITÀ: LUMI deve controllare le risposte */
 const qualityRules=`
 REGOLE OBBLIGATORIE DI QUALITÀ:
@@ -643,6 +645,7 @@ async function downloadPowerPoint(item){
   await pptx.writeFile({fileName:safeFileName(item.title)+".pptx"});
  }catch(e){console.error(e);alert("Errore nella creazione del PowerPoint: "+e.message)}
 }
+
 function parseSlides(text){
  const lines=(text||"").split(/\r?\n/);
  const slides=[];
@@ -812,6 +815,45 @@ async function createStudentQuiz(){
  beginInteractiveQuiz(topic,level||"da concordare");
 }
 
+async function requestQuizAI(prompt){
+ const response=await fetch(LUMI_WORKER_URL,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({messages:[{role:"user",content:prompt}]})
+ });
+ if(!response.ok)throw new Error("Servizio AI non disponibile. Codice "+response.status);
+ const data=await response.json();
+ if(typeof data.response!=="string"||!data.response.trim())throw new Error("Risposta LUMI non valida.");
+ return data.response.trim();
+}
+
+function parseAndValidateQuiz(responseText){
+ let raw=String(responseText||"").trim();
+ raw=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"").trim();
+ const first=raw.indexOf("{");
+ const last=raw.lastIndexOf("}");
+ if(first<0||last<first)throw new Error("Formato JSON non trovato.");
+ const parsed=JSON.parse(raw.slice(first,last+1));
+ if(!parsed||!Array.isArray(parsed.questions)||parsed.questions.length!==5)
+  throw new Error("Il quiz non contiene esattamente 5 domande.");
+ parsed.questions.forEach((q,index)=>{
+  if(!q||typeof q.question!=="string"||!q.question.trim())
+   throw new Error("Testo mancante nella domanda "+(index+1)+".");
+  if(!Array.isArray(q.options)||q.options.length!==4)
+   throw new Error("La domanda "+(index+1)+" non contiene 4 alternative.");
+  if(q.options.filter(o=>o&&o.correct===true).length!==1)
+   throw new Error("La domanda "+(index+1)+" non ha una sola risposta corretta.");
+  q.options.forEach((o,j)=>{
+   if(!o||typeof o.text!=="string"||!o.text.trim())
+    throw new Error("Alternativa "+(j+1)+" mancante nella domanda "+(index+1)+".");
+   if(typeof o.explanation!=="string"||!o.explanation.trim())
+    o.explanation=o.correct===true?"Questa è la risposta corretta.":"Questa alternativa non è corretta.";
+  });
+  if(typeof q.topic!=="string"||!q.topic.trim())q.topic=q.question;
+ });
+ return parsed.questions;
+}
+
 async function beginInteractiveQuiz(topic,level){
  const messages=$("student-messages");
  const card=document.createElement("div");
@@ -820,25 +862,23 @@ async function beginInteractiveQuiz(topic,level){
  messages.appendChild(card);
  messages.scrollTop=messages.scrollHeight;
  activeQuiz=null;
- const prompt=`Prepara ESATTAMENTE 5 domande di quiz per uno studente sull'argomento: ${topic}. Livello: ${level}. Rispondi ESCLUSIVAMENTE con JSON valido, senza markdown, senza testo prima o dopo, con questa struttura: {"questions":[{"question":"testo della domanda","options":[{"text":"opzione A","correct":false,"explanation":"breve spiegazione"},{"text":"opzione B","correct":true,"explanation":"breve spiegazione"},{"text":"opzione C","correct":false,"explanation":"breve spiegazione"},{"text":"opzione D","correct":false,"explanation":"breve spiegazione"}],"topic":"concetto verificato"}]}. Ogni domanda deve avere esattamente 4 opzioni e una sola corretta. Distribuisci la posizione della risposta corretta. Le domande e le soluzioni devono essere scientificamente/fattualmente corrette, chiare e adatte al livello. Non aggiungere punteggi o risposte fuori dal JSON.`;
+ const prompt=`Prepara ESATTAMENTE 5 domande a scelta multipla per uno studente sull'argomento: ${topic}. Livello: ${level}. Restituisci SOLO un oggetto JSON valido, senza markdown e senza testo aggiuntivo, nel formato {"questions":[{"question":"domanda","options":[{"text":"alternativa A","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa B","correct":true,"explanation":"spiegazione breve"},{"text":"alternativa C","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa D","correct":false,"explanation":"spiegazione breve"}],"topic":"concetto verificato"}]}. Regole obbligatorie: 5 domande; 4 alternative per domanda; una sola risposta corretta per domanda; correct deve essere il valore booleano true o false; tutte le proprietà e stringhe tra doppi apici; nessuna virgola finale; nessun ritorno a capo o virgolette non correttamente chiuse dentro le stringhe. Distribuisci le risposte corrette tra A, B, C e D. Contenuti corretti e adatti al livello.`;
  try{
-  const response=await fetch(LUMI_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})});
-  if(!response.ok)throw new Error("Servizio AI non disponibile. Codice "+response.status);
-  const data=await response.json();
-  if(typeof data.response!=="string")throw new Error("Risposta LUMI non valida.");
-  let raw=data.response.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"");
-  const first=raw.indexOf("{");const last=raw.lastIndexOf("}");
-  if(first<0||last<first)throw new Error("LUMI non ha restituito un quiz nel formato richiesto.");
-  const parsed=JSON.parse(raw.slice(first,last+1));
-  if(!Array.isArray(parsed.questions)||parsed.questions.length!==5)throw new Error("Il quiz non contiene esattamente 5 domande.");
-  for(const q of parsed.questions){
-   if(!q.question||!Array.isArray(q.options)||q.options.length!==4||q.options.filter(o=>o.correct===true).length!==1||q.options.some(o=>!o.text||!o.explanation))throw new Error("Una domanda del quiz non è completa o non ha una sola risposta corretta.");
+  let raw=await requestQuizAI(prompt);
+  let questions;
+  try{
+   questions=parseAndValidateQuiz(raw);
+  }catch(firstError){
+   console.warn("Prima risposta quiz non valida; provo a correggerla.",firstError);
+   const repairPrompt=`Correggi il contenuto seguente e restituisci un quiz valido in JSON. Non cambiare i contenuti corretti, ma completa o correggi la struttura. Restituisci SOLO JSON valido, senza markdown o commenti, con esattamente 5 domande, 4 opzioni per domanda, una sola risposta corretta (boolean true/false), e i campi question, options, text, correct, explanation e topic. Non usare virgole finali. CONTENUTO DA CORREGGERE:\n${raw}`;
+   raw=await requestQuizAI(repairPrompt);
+   questions=parseAndValidateQuiz(raw);
   }
-  activeQuiz={questions:parsed.questions,index:0,score:0,missed:[]};
+  activeQuiz={questions,index:0,score:0,missed:[]};
   renderQuizQuestion(card);
  }catch(error){
   console.error("Errore quiz:",error);
-  card.textContent="Non sono riuscito a preparare il quiz. Riprova tra poco oppure modifica l'argomento. ("+error.message+")";
+  card.textContent="Non sono riuscito a preparare il quiz in modo corretto. Riprova tra poco oppure modifica l'argomento.";
  }
 }
 
@@ -935,3 +975,4 @@ initializeApp();
 </script>
 </body>
 </html>
+  
