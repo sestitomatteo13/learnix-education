@@ -206,7 +206,6 @@ button{cursor:pointer;border:0}
   <p style="text-align:center;margin-top:18px"><button class="text-button" onclick="showLanding()">← Torna alla pagina iniziale</button></p>
  </div>
 </section>
-
 <section id="app" class="hidden">
  <header class="topbar">
   <div class="brand">LEARNIX</div>
@@ -231,6 +230,7 @@ button{cursor:pointer;border:0}
    </div>
    <div class="sidebar-label" style="margin-top:18px">Account</div>
    <button class="nav-button" onclick="showPanel('profile',this)">👤 Profilo</button>
+   <button class="nav-button" onclick="showPanel('contacts',this)">✉️ Contatti</button>
    <button class="nav-button" onclick="logout()">↪ Esci</button>
   </aside>
 
@@ -300,6 +300,26 @@ button{cursor:pointer;border:0}
     <div id="materials-list" class="material-list"><div class="empty-state">Non hai ancora creato materiali. Chiedi a LUMI di prepararne uno.</div></div>
    </section>
 
+   <section id="contacts" class="panel hidden">
+    <h1 class="welcome">Contatti e assistenza</h1>
+    <p class="page-description">Hai bisogno di aiuto, vuoi segnalare un problema tecnico o inviare una richiesta? Puoi contattare il team LEARNIX.</p>
+    <div class="grid two">
+     <div class="card">
+      <div class="card-icon">✉️</div>
+      <h3>Assistenza LEARNIX</h3>
+      <p>Per assistenza, segnalazioni, problemi tecnici o richieste di informazioni.</p>
+      <a class="primary" style="display:inline-block;text-decoration:none" href="mailto:info.learnix2026@gmail.com">Scrivi un'email</a>
+      <p style="margin-top:13px;margin-bottom:0"><strong>info.learnix2026@gmail.com</strong></p>
+     </div>
+     <div class="card">
+      <div class="card-icon">📘</div>
+      <h3>Documentazione ufficiale</h3>
+      <p>Consulta informative, condizioni d'uso e documenti relativi alla piattaforma.</p>
+      <a class="secondary" style="display:inline-block;text-decoration:none" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Apri la documentazione</a>
+     </div>
+    </div>
+   </section>
+
    <section id="profile" class="panel hidden">
     <h1 class="welcome">Il mio profilo</h1>
     <div class="card profile-box">
@@ -313,7 +333,7 @@ button{cursor:pointer;border:0}
     </div>
    </section>
 
-   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti. · <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale</a></p>
+   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti. · <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale</a> · <a class="docs-link" href="mailto:info.learnix2026@gmail.com">Contatta LEARNIX</a></p>
   </main>
  </div>
 </section>
@@ -335,6 +355,7 @@ const $=id=>document.getElementById(id);
 
 let materials=[];
 try{materials=JSON.parse(localStorage.getItem("learnix_materials")||"[]")}catch(e){materials=[]}
+
 function saveMaterials(){
  localStorage.setItem("learnix_materials",JSON.stringify(materials));
  renderMaterials();
@@ -559,11 +580,6 @@ Richiesta del docente: ${text}`;
 
   if(role==="student"){
    lastStudentTopic=text;
-   const action=document.createElement("button");
-   action.className="secondary study-action";
-   action.textContent="Ho capito! · Inizia un quiz";
-   action.onclick=()=>startQuizFromExplanation(lastStudentTopic);
-   messages.appendChild(action);
   }
 
   if(role==="teacher"){
@@ -791,7 +807,6 @@ function makePrintableHTML(item){
  <p style="margin-top:30px;text-align:center;color:#718096;font-size:11px">LEARNIX · Materiale didattico</p>
  </body></html>`;
 }
-
 function formatTextHTML(text){
  return (text||"").split(/\r?\n/).map(line=>{
   const s=line.trim();
@@ -807,6 +822,7 @@ function formatTextHTML(text){
 function escapeHTML(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
 function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
@@ -815,14 +831,13 @@ function downloadBlob(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-/* QUIZ STUDENTE: generazione conversazionale tramite LUMI, come nella versione precedente */
+/* QUIZ STUDENTE: domande interattive con risposte cliccabili */
 function startQuizFromExplanation(topic){
  const subject=(topic||lastStudentTopic||"l'argomento appena studiato").trim();
  activity.studentQuizzes++;
  updateActivityDisplay();
  showPanel("student-lumi");
- $("student-input").value="Preparami un quiz interattivo sull'argomento: "+subject+". Fammi una domanda alla volta, aspetta la mia risposta prima di passare alla successiva, correggimi spiegando brevemente il motivo e alla fine mostrami il punteggio e gli argomenti da ripassare. Adatta le domande al mio livello scolastico.";
- sendMessage("student");
+ beginInteractiveQuiz(subject,"Livello adeguato allo studente");
 }
 
 async function createStudentQuiz(){
@@ -832,8 +847,7 @@ async function createStudentQuiz(){
  activity.studentQuizzes++;
  updateActivityDisplay();
  showPanel("student-lumi");
- $("student-input").value="Preparami un quiz interattivo di studio su: "+topic+". Livello scolastico: "+(level||"scegli un livello adeguato")+". Crea 10 domande varie e proponile UNA ALLA VOLTA. Non anticipare le risposte corrette. Dopo ogni mia risposta, dimmi se è corretta e spiegami brevemente il perché, poi proponi la domanda successiva. Alla fine dammi il punteggio e un elenco degli argomenti da ripassare.";
- sendMessage("student");
+ await beginInteractiveQuiz(topic,level||"Livello adeguato allo studente");
 }
 
 async function requestQuizAI(prompt){
