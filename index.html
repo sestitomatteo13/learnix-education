@@ -206,6 +206,7 @@ button{cursor:pointer;border:0}
   <p style="text-align:center;margin-top:18px"><button class="text-button" onclick="showLanding()">← Torna alla pagina iniziale</button></p>
  </div>
 </section>
+
 <section id="app" class="hidden">
  <header class="topbar">
   <div class="brand">LEARNIX</div>
@@ -344,22 +345,17 @@ const SUPABASE_KEY="sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
 const LUMI_WORKER_URL="https://learnix-lumi.matteosestito27.workers.dev/";
 
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,currentRole=null,isRegister=false,authBusy=false;
+let currentUser=null;
+let currentRole=null;
+let isRegistering=false;
+let activeQuiz=null;
 let activeTeacherTask=null;
 let teacherTaskReady=false;
-const chatHistory={student:[],teacher:[]};
-const activity={studentMessages:0,studentQuizzes:0};
-let lastStudentTopic="";
-let activeQuiz=null;
-const $=id=>document.getElementById(id);
-
+let chatHistory={student:[],teacher:[]};
 let materials=[];
-try{materials=JSON.parse(localStorage.getItem("learnix_materials")||"[]")}catch(e){materials=[]}
+let activity={studentMessages:0,studentQuizzes:0};
 
-function saveMaterials(){
- localStorage.setItem("learnix_materials",JSON.stringify(materials));
- renderMaterials();
-}
+const $=id=>document.getElementById(id);
 
 function showLanding(){
  $("landing").classList.remove("hidden");
@@ -367,477 +363,213 @@ function showLanding(){
  $("app").classList.add("hidden");
 }
 
-function openAuth(register=false){
- isRegister=register;
- updateAuthView();
+function openAuth(register){
+ isRegistering=register;
  $("landing").classList.add("hidden");
- $("app").classList.add("hidden");
  $("auth").classList.remove("hidden");
- $("auth-status").textContent="";
+ updateAuthView();
 }
 
 function updateAuthView(){
- $("auth-title").textContent=isRegister?"Crea il tuo account":"Accedi";
- $("auth-subtitle").textContent=isRegister?"Registrati per entrare in LEARNIX.":"Bentornato! Accedi al tuo spazio LEARNIX.";
- $("name-field").classList.toggle("hidden",!isRegister);
- $("auth-name").required=isRegister;
- $("auth-legal").classList.toggle("visible",isRegister);
- $("auth-legal-check").required=isRegister;
- if(!isRegister)$("auth-legal-check").checked=false;
- $("auth-submit").textContent=isRegister?"Registrati":"Accedi";
- $("auth-switch-text").textContent=isRegister?"Hai già un account?":"Non hai un account?";
- $("auth-switch-button").textContent=isRegister?"Accedi":"Registrati";
+ $("auth-title").textContent=isRegistering?"Crea il tuo account":"Accedi";
+ $("auth-subtitle").textContent=isRegistering?"Registrati per entrare in LEARNIX.":"Bentornato! Accedi al tuo spazio LEARNIX.";
+ $("name-field").classList.toggle("hidden",!isRegistering);
+ $("auth-name").required=isRegistering;
+ $("auth-legal").classList.toggle("visible",isRegistering);
+ $("auth-legal-check").required=isRegistering;
+ $("auth-submit").textContent=isRegistering?"Registrati":"Accedi";
+ $("auth-switch-text").textContent=isRegistering?"Hai già un account?":"Non hai un account?";
+ $("auth-switch-button").textContent=isRegistering?"Accedi":"Registrati";
+ $("auth-status").textContent="";
 }
 
-function toggleAuth(){isRegister=!isRegister;$("auth-status").textContent="";updateAuthView()}
+function toggleAuth(){
+ isRegistering=!isRegistering;
+ updateAuthView();
+}
 
 async function handleAuth(event){
  event.preventDefault();
- if(authBusy)return;
- authBusy=true;
- const btn=$("auth-submit");
- btn.disabled=true;btn.textContent="Attendi...";
  const email=$("auth-email").value.trim();
  const password=$("auth-password").value;
  const name=$("auth-name").value.trim();
+ $("auth-status").textContent="Attendi...";
  try{
-  if(isRegister){
-   if(!$("auth-legal-check").checked)throw new Error("Per registrarti devi accettare i Termini e condizioni e confermare di aver preso visione dell'Informativa sulla privacy.");
-   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{name}}});
+  if(isRegistering){
+   if(!$("auth-legal-check").checked){
+    $("auth-status").textContent="Devi confermare di aver letto la documentazione.";
+    return;
+   }
+   if(!name){
+    $("auth-status").textContent="Inserisci il tuo nome.";
+    return;
+   }
+   const {data,error}=await supabaseClient.auth.signUp({
+    email,password,
+    options:{data:{name}}
+   });
    if(error)throw error;
-   if(data.session){currentUser=data.user;await loadUserArea()}
-   else $("auth-status").textContent="Registrazione completata! Conferma l'email e poi accedi.";
+   if(data.session){
+    currentUser=data.user;
+    showRoleSelection();
+   }else{
+    $("auth-status").textContent="Registrazione completata! Controlla la tua email per confermare l'account.";
+   }
   }else{
    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
    if(error)throw error;
-   currentUser=data.user;await loadUserArea();
+   currentUser=data.user;
+   currentRole=currentUser.user_metadata?.role||null;
+   if(currentRole)setupDashboard();else showRoleSelection();
   }
- }catch(e){$("auth-status").textContent=e.message||"Errore di accesso."}
- finally{authBusy=false;btn.disabled=false;updateAuthView()}
-}
-
-async function loadUserArea(){
- const {data,error}=await supabaseClient.auth.getUser();
- if(error)throw error;
- currentUser=data.user;
- currentRole=currentUser?.user_metadata?.role||null;
- if(!currentRole)showRoleSelection();else setupDashboard();
+ }catch(error){
+  console.error(error);
+  $("auth-status").textContent=error.message||"Si è verificato un errore.";
+ }
 }
 
 function showRoleSelection(){
- $("landing").classList.add("hidden");$("auth").classList.add("hidden");$("app").classList.remove("hidden");
- $("student-menu").classList.add("hidden");$("teacher-menu").classList.add("hidden");
- document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
- $("student-home").classList.remove("hidden");
- $("student-home").innerHTML=`
- <h1 class="welcome">Benvenuto in LEARNIX!</h1>
- <p class="page-description">Scegli come vuoi utilizzare la piattaforma.</p>
- <div class="grid two">
- <div class="card"><h3>🎓 Studente</h3><p>Impara e allenati con LUMI.</p><button class="primary" onclick="saveRole('student')">Continua come studente</button></div>
- <div class="card"><h3>👩‍🏫 Professore</h3><p>Prepara lezioni e materiali.</p><button class="primary" onclick="saveRole('teacher')">Continua come professore</button></div>
- </div>`;
+ $("auth").classList.remove("hidden");
+ $("app").classList.add("hidden");
+ const card=document.querySelector(".auth-card");
+ card.innerHTML=`
+  <div class="brand">LEARNIX</div>
+  <h1>Benvenuto in LEARNIX!</h1>
+  <p class="auth-subtitle">Scegli come vuoi utilizzare la piattaforma.</p>
+  <button class="primary" style="width:100%;margin-bottom:12px" onclick="saveRole('student')">Sono uno studente</button>
+  <button class="secondary" style="width:100%" onclick="saveRole('teacher')">Sono un professore</button>
+  <p class="status-message" id="role-status"></p>
+ `;
 }
 
 async function saveRole(role){
  try{
   const {data,error}=await supabaseClient.auth.updateUser({data:{role}});
   if(error)throw error;
-  currentUser=data.user;currentRole=role;setupDashboard();
- }catch(e){alert("Non è stato possibile salvare il ruolo: "+e.message)}
-}
-
-async function changeRole(){
- const role=currentRole==="student"?"teacher":"student";
- if(confirm("Vuoi passare all'area "+(role==="student"?"Studente":"Professore")+"?"))await saveRole(role);
+  currentUser=data.user;
+  currentRole=role;
+  setupDashboard();
+ }catch(error){
+  console.error(error);
+  const status=$("role-status");
+  if(status)status.textContent=error.message||"Impossibile salvare il ruolo.";
+ }
 }
 
 function setupDashboard(){
- if(!currentUser||!currentRole)return;
- $("landing").classList.add("hidden");$("auth").classList.add("hidden");$("app").classList.remove("hidden");
+ $("landing").classList.add("hidden");
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ currentRole=currentUser?.user_metadata?.role||currentRole||"student";
+ const name=currentUser?.user_metadata?.name||currentUser?.email||"Utente";
+ $("top-user").textContent=name;
  $("student-menu").classList.toggle("hidden",currentRole!=="student");
  $("teacher-menu").classList.toggle("hidden",currentRole!=="teacher");
- const name=currentUser.user_metadata?.name||currentUser.email?.split("@")[0]||"Utente";
- $("top-user").textContent=name+" · "+(currentRole==="student"?"Studente":"Professore");
  $("profile-name").textContent=name;
- $("profile-email").textContent=currentUser.email||"—";
- $("profile-role").textContent=currentRole==="student"?"Studente":"Professore";
- showPanel(currentRole==="student"?"student-home":"teacher-home");
- renderMaterials();
-}
-
-async function logout(){
- const {error}=await supabaseClient.auth.signOut();
- if(error){alert(error.message);return}
- currentUser=null;currentRole=null;
- chatHistory.student=[];chatHistory.teacher=[];
- showLanding();
-}
-
-function showPanel(id,button){
- if(id.startsWith("student-")&&currentRole!=="student")return;
- if(id.startsWith("teacher-")&&currentRole!=="teacher")return;
- document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
- if($(id))$(id).classList.remove("hidden");
- document.querySelectorAll(".nav-button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
- else document.querySelectorAll(".nav-button").forEach(b=>{
-  if((b.getAttribute("onclick")||"").includes("'"+id+"'"))b.classList.add("active");
- });
+ $("profile-email").textContent=currentUser?.email||"—";
+ $("profile-role").textContent=currentRole==="teacher"?"Professore":"Studente";
+ showPanel(currentRole==="teacher"?"teacher-home":"student-home");
  updateActivityDisplay();
 }
 
+function showPanel(id,button){
+ document.querySelectorAll(".panel").forEach(panel=>panel.classList.add("hidden"));
+ const target=$(id);
+ if(target)target.classList.remove("hidden");
+ document.querySelectorAll(".nav-button").forEach(item=>item.classList.remove("active"));
+ if(button)button.classList.add("active");
+}
+
+async function logout(){
+ try{await supabaseClient.auth.signOut()}catch(error){console.error(error)}
+ currentUser=null;
+ currentRole=null;
+ chatHistory={student:[],teacher:[]};
+ showLanding();
+}
+
+async function changeRole(){
+ const newRole=currentRole==="student"?"teacher":"student";
+ const confirmed=confirm("Vuoi cambiare il tuo ruolo?");
+ if(!confirmed)return;
+ await saveRole(newRole);
+}
+
 function handleChatKey(event,role){
- if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage(role)}
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage(role);
+ }
 }
 
-function addChatMessage(container,text,type){
- const div=document.createElement("div");
- div.className="chat-message "+type;
- div.textContent=text;
- container.appendChild(div);
- container.scrollTop=container.scrollHeight;
- return div;
+function addChatMessage(role,text,type="lumi"){
+ const messages=$(role+"-messages");
+ const bubble=document.createElement("div");
+ bubble.className="chat-message "+type;
+ bubble.textContent=text;
+ messages.appendChild(bubble);
+ messages.scrollTop=messages.scrollHeight;
+ return bubble;
 }
 
-function safeFileName(value){
- return (value||"materiale-learnix").normalize("NFD")
- .replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9-_ ]/g,"")
- .trim().replace(/\s+/g,"-").slice(0,55)||"materiale-learnix";
+function addQuizButton(topic){
+ const messages=$("student-messages");
+ const action=document.createElement("button");
+ action.type="button";
+ action.className="secondary study-action";
+ action.textContent="📝 Fai un quiz su questa spiegazione";
+ action.addEventListener("click",()=>{
+  action.disabled=true;
+  action.textContent="Preparazione quiz...";
+  activity.studentQuizzes++;
+  updateActivityDisplay();
+  beginInteractiveQuiz(topic,"Livello adeguato allo studente");
+ });
+ messages.appendChild(action);
+ messages.scrollTop=messages.scrollHeight;
 }
-
-function materialTitle(text){
- const lines=(text||"").split("\n").map(x=>x.trim()).filter(Boolean);
- return (lines[0]||"Materiale didattico LEARNIX").replace(/^#+\s*/,"").replace(/\*/g,"").slice(0,90);
-}
-
-/* PROMPT DI QUALITÀ: LUMI deve controllare le risposte */
-const qualityRules=`
-REGOLE OBBLIGATORIE DI QUALITÀ:
-- Rispondi in italiano corretto e adatto al livello scolastico richiesto.
-- Non inventare date, nomi, fatti, formule o fonti.
-- Controlla la correttezza scientifica, storica e matematica prima di rispondere.
-- Se non sei sicuro di un dato, dichiaralo chiaramente invece di inventarlo.
-- Nelle verifiche, numera le domande e associa ogni soluzione al numero esatto della domanda.
-- Controlla tutte le soluzioni una per una prima di mostrarle.
-- Non confondere spiegazioni, esempi e risposte.
-- Non ripetere concetti inutilmente.
-- Se mancano informazioni essenziali, fai una domanda di chiarimento.
-- Se prepari un materiale, produci il contenuto completo e utilizzabile, non una descrizione di come farlo.
-`;
-
-const taskRules={
- verification:`STRUMENTO: VERIFICA. Conduci prima una breve intervista al docente. Raccogli: materia, classe, argomento, durata, numero di domande e tipologie desiderate. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON generare la verifica finché non hai raccolto tutti questi dati. Quando sono tutti disponibili, crea la verifica completa con titolo, istruzioni, domande numerate, punteggi, totale, criteri di valutazione e soluzioni per il docente. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
- quiz:`STRUMENTO: QUIZ. Conduci prima una breve intervista al docente. Raccogli: materia, classe/livello, argomento, numero di domande e difficoltà. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON generare il quiz finché non hai raccolto tutti questi dati. Poi crea il quiz con domande numerate, 4 opzioni per domanda e una sola risposta corretta. Metti le soluzioni e le spiegazioni in una sezione separata per il docente. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
- document:`STRUMENTO: DOCUMENTO. Conduci prima una breve intervista al docente. Raccogli: materia, classe/destinatari, argomento, tipo di documento (scheda, esercizi o altro) e obiettivo. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON creare il documento finché non hai raccolto tutti i dati. Poi produci il documento pronto all'uso, con spiegazione/istruzioni, attività ed esercizi adeguati. Se ci sono soluzioni, separale in una sezione per il docente. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
- explanation:`STRUMENTO: LEZIONE. Conduci prima una breve intervista al docente. Raccogli: materia, classe, argomento, durata prevista e obiettivo della lezione. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON preparare la lezione finché non hai raccolto tutti i dati. Poi crea una lezione completa con obiettivi, introduzione, spiegazione progressiva, esempi, riepilogo e domande finali. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
- slides:`STRUMENTO: PRESENTAZIONE. Conduci prima una breve intervista al docente. Raccogli: materia, classe/destinatari, argomento, numero di slide (tra 5 e 8) e stile/obiettivo. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON creare le slide finché non hai raccolto tutti i dati. Poi crea la presentazione usando per ogni diapositiva il formato SLIDE 1: titolo, testo breve, 3-5 punti chiave e suggerimento immagine. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`
-};
 
 async function sendMessage(role){
  const input=$(role+"-input");
- const messages=$(role+"-messages");
- const button=$(role+"-send");
  const text=input.value.trim();
- if(!text||button.disabled)return;
-
- addChatMessage(messages,text,"user");
+ if(!text)return;
  input.value="";
- button.disabled=true;button.textContent="Attendi...";
-
- const reply=addChatMessage(messages,"LUMI sta preparando una risposta... 💙","lumi");
-
- let prompt;
- if(role==="teacher"){
-  prompt=activeTeacherTask
-   ? `Agisci come assistente didattico professionale per docenti. ${qualityRules}
-${taskRules[activeTeacherTask]}
-Conversazione con il docente: ${text}
-Segui lo stato della conversazione: se manca anche un solo dato richiesto, fai una sola domanda e NON produrre il materiale. Se tutti i dati sono già stati raccolti, genera il materiale completo e termina con [[MATERIALE_COMPLETO]].`
-   : `Agisci come assistente didattico professionale per docenti. ${qualityRules}
-Aiuta il docente nella richiesta, chiedendo chiarimenti quando servono. Non creare automaticamente verifiche, quiz, documenti, lezioni o presentazioni se non sono stati richiesti.
-Richiesta del docente: ${text}`;
- }else{
-  prompt=`Agisci come tutor didattico. ${qualityRules}
-  Spiega con chiarezza e con esempi adatti allo studente. Aiutalo a capire passo dopo passo.
-  Richiesta: ${text}`;
+ const sendButton=$(role+"-send");
+ sendButton.disabled=true;
+ addChatMessage(role,text,"user");
+ chatHistory[role].push({role:"user",content:text});
+ if(role==="student"){
+  activity.studentMessages++;
+  updateActivityDisplay();
  }
-
- chatHistory[role].push({role:"user",content:prompt});
- if(chatHistory[role].length>20)chatHistory[role]=chatHistory[role].slice(-20);
-
+ const loading=addChatMessage(role,"LUMI sta preparando una risposta...","lumi");
  try{
   const response=await fetch(LUMI_WORKER_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({messages:chatHistory[role]})
   });
-  if(!response.ok)throw new Error("Servizio AI non disponibile. Codice "+response.status);
+  if(!response.ok)throw new Error("Errore del servizio AI: "+response.status);
   const data=await response.json();
-  if(typeof data.response!=="string"||!data.response.trim())throw new Error("Risposta LUMI non valida.");
-
-  const answer=data.response.trim();
-  reply.textContent=answer;
-
-  if(role==="student"){
-   lastStudentTopic=text;
+  if(!data.response)throw new Error("Risposta non valida dal servizio AI.");
+  loading.textContent=data.response;
+  chatHistory[role].push({role:"assistant",content:data.response});
+  if(role==="student"&&data.response.trim().length>100){
+   addQuizButton(text);
   }
-
   if(role==="teacher"){
-   if(activeTeacherTask && answer.includes("[[MATERIALE_COMPLETO]]")){
-    const cleanAnswer=answer.replace(/\[\[MATERIALE_COMPLETO\]\]/g,"").trim();
-    reply.textContent=cleanAnswer;
-    saveTeacherMaterial(cleanAnswer,activeTeacherTask);
-    activeTeacherTask=null;
-    teacherTaskReady=false;
-   }
-  }else{
-   activity.studentMessages++;
+   maybeSaveTeacherMaterial(data.response);
   }
-
-  chatHistory[role].push({role:"assistant",content:answer});
  }catch(error){
   console.error(error);
-  reply.textContent="Non riesco a collegarmi a LUMI in questo momento. Controlla la connessione e riprova.";
-  chatHistory[role].pop();
+  loading.textContent="Si è verificato un errore durante la richiesta a LUMI. Riprova tra poco.";
  }finally{
-  button.disabled=false;button.textContent="Invia ➤";
-  messages.scrollTop=messages.scrollHeight;
-  updateActivityDisplay();
+  sendButton.disabled=false;
  }
 }
-function detectMaterialType(prompt,answer){
- const t=(prompt+" "+answer).toLowerCase();
- if(/mappa concettuale/.test(t))return "map";
- if(/presentazione|slide|powerpoint/.test(t))return "slides";
- if(/verifica|quiz|domande a risposta/.test(t))return "quiz";
- if(/scheda|documento|esercizi/.test(t))return "document";
- return "general";
-}
-
-function saveTeacherMaterial(text,type){
- const item={
-  id:Date.now().toString(),
-  title:materialTitle(text),
-  text,
-  type:type||"general",
-  date:new Date().toLocaleString("it-IT")
- };
- materials.unshift(item);
- materials=materials.slice(0,50);
- saveMaterials();
-}
-/* ESPORTAZIONE PDF: usa la stampa del browser */
-function downloadPDF(item){
- const w=window.open("","_blank");
- if(!w){alert("Consenti l'apertura delle finestre popup per scaricare il PDF.");return}
- const html=makePrintableHTML(item);
- w.document.open();
- w.document.write(html);
- w.document.close();
- w.onload=()=>{w.focus();w.print()};
-}
-
-/* WORD: genera un documento .doc compatibile con Word */
-function downloadWord(item){
- const html=makePrintableHTML(item);
- const blob=new Blob(["\ufeff",html],{type:"application/msword"});
- downloadBlob(blob,safeFileName(item.title)+".doc");
-}
-
-/* POWERPOINT: crea un vero file .pptx */
-async function downloadPowerPoint(item){
- if(typeof pptxgen==="undefined"&&typeof PptxGenJS==="undefined"){
-  alert("La libreria PowerPoint non è disponibile. Ricarica la pagina.");
-  return;
- }
- try{
-  const Pptx=window.pptxgen||window.PptxGenJS;
-  const pptx=new Pptx();
-  pptx.layout="LAYOUT_WIDE";
-  pptx.author="LEARNIX";
-  pptx.subject="Presentazione didattica";
-  pptx.title=item.title;
-  pptx.company="LEARNIX";
-  pptx.lang="it-IT";
-  const chunks=parseSlides(item.text);
-  chunks.forEach((s,index)=>{
-   const slide=pptx.addSlide();
-   slide.background={color:"F3F7FF"};
-   slide.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.33,h:0.22,fill:{color:"1769E0"},line:{color:"1769E0"}});
-   slide.addText(s.title||("Slide "+(index+1)),{
-    x:0.65,y:0.65,w:12,h:0.7,fontFace:"Arial",fontSize:27,
-    bold:true,color:"12376C",margin:0
-   });
-   slide.addText(s.body||"",{
-    x:0.8,y:1.65,w:11.8,h:4.8,fontFace:"Arial",fontSize:18,
-    color:"263B59",breakLine:false,bullet:{indent:18},paraSpaceAfterPt:12,
-    valign:"top",margin:0.1
-   });
-   slide.addText("LEARNIX · "+(index+1),{
-    x:10.8,y:7.05,w:1.8,h:0.25,fontSize:9,color:"718096",align:"right"
-   });
-  });
-  await pptx.writeFile({fileName:safeFileName(item.title)+".pptx"});
- }catch(e){console.error(e);alert("Errore nella creazione del PowerPoint: "+e.message)}
-}
-
-function parseSlides(text){
- const lines=(text||"").split(/\r?\n/);
- const slides=[];
- let current=null;
- for(const line of lines){
-  const match=line.match(/^\s*(?:#+\s*)?(?:SLIDE|SLIDE|DIAPOSITIVA)\s*(\d+)?\s*[:\-–]\s*(.*)$/i);
-  if(match){
-   if(current)slides.push(current);
-   current={title:match[2]||("Slide "+(slides.length+1)),body:""};
-  }else if(current){
-   current.body+=(current.body?"\n":"")+line.replace(/\*\*/g,"").trim();
-  }
- }
- if(current)slides.push(current);
- if(!slides.length){
-  const blocks=(text||"").split(/\n(?=#{1,3}\s)/);
-  blocks.forEach((block,i)=>{
-   const ls=block.split("\n").filter(Boolean);
-   slides.push({title:(ls[0]||"Slide "+(i+1)).replace(/^#+\s*/,"").replace(/\*/g,""),body:ls.slice(1).join("\n")||block});
-  });
- }
- return slides.slice(0,20);
-}
-
-/* MAPPA CONCETTUALE GRAFICA */
-function parseMap(text){
- const lines=(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- let central="Argomento principale",branches=[],current=null;
- for(const line of lines){
-  const clean=line.replace(/\*\*/g,"");
-  const center=clean.match(/^(?:concetto centrale|tema centrale|argomento centrale)\s*:\s*(.+)/i);
-  if(center){central=center[1];continue}
-  const heading=clean.match(/^#{1,3}\s*(.+)|^(.{2,75}):$/);
-  const bullet=clean.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
-  if(heading){
-   current={title:(heading[1]||heading[2]).replace(/:$/,""),items:[]};
-   branches.push(current);
-  }else if(bullet){
-   if(!current){current={title:"Concetti principali",items:[]};branches.push(current)}
-   current.items.push(bullet[1]);
-  }else if(current){
-   current.items.push(clean);
-  }
- }
- return {central,branches:branches.slice(0,10)};
-}
-
-function makeMapHTML(map){
- let html=`<div class="concept-map"><h2 style="text-align:center;color:#1769e0">Mappa concettuale</h2>
- <div class="map-center">${escapeHTML(map.central)}</div><div class="map-branches">`;
- map.branches.forEach(b=>{
-  html+=`<div class="map-branch"><h3>${escapeHTML(b.title)}</h3><ul>`;
-  b.items.forEach(i=>html+=`<li>${escapeHTML(i)}</li>`);
-  html+="</ul></div>";
- });
- return html+"</div></div>";
-}
-
-/* ARCHIVIO MATERIALI: i pulsanti restano sempre disponibili */
-function renderMaterials(){
- const list=$("materials-list");
- if(!list)return;
- if(!materials.length){
-  list.innerHTML='<div class="empty-state">Non hai ancora creato materiali. Chiedi a LUMI di prepararne uno.</div>';
-  return;
- }
- list.innerHTML="";
- materials.forEach(item=>{
-  const row=document.createElement("div");
-  row.className="material-item";
-  const info=document.createElement("div");
-  const title=document.createElement("strong");
-  title.textContent=item.title;
-  const date=document.createElement("p");
-  date.textContent=item.date+" · "+item.type;
-  date.style.cssText="font-size:12px;color:#718096;margin-top:5px";
-  info.append(title,date);
-  const actions=document.createElement("div");
-  actions.className="material-actions";
-  actions.append(
-   makeButton("Apri","secondary",()=>openMaterial(item)),
-   makeButton("PDF","secondary",()=>downloadPDF(item)),
-   makeButton("Word","secondary",()=>downloadWord(item))
-  );
-  if(item.type==="slides")actions.append(makeButton("PowerPoint","primary",()=>downloadPowerPoint(item)));
-  if(item.type==="map")actions.append(makeButton("Mappa grafica","primary",()=>openMaterial(item)));
-  row.append(info,actions);
-  list.appendChild(row);
- });
-}
-
-function makeButton(label,cls,fn){
- const b=document.createElement("button");
- b.className=cls;b.textContent=label;b.onclick=fn;
- return b;
-}
-
-function openMaterial(item){
- const w=window.open("","_blank");
- if(!w){alert("Consenti i popup per aprire il materiale.");return}
- w.document.write(makePrintableHTML(item));
- w.document.close();
-}
-
-function makePrintableHTML(item){
- let body;
- if(item.type==="map")body=makeMapHTML(parseMap(item.text));
- else body=formatTextHTML(item.text);
- return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
- <title>${escapeHTML(item.title)}</title>
- <style>
- body{font-family:Arial,sans-serif;color:#17243a;padding:35px;line-height:1.6}
- h1{color:#12376c;border-bottom:3px solid #1769e0;padding-bottom:12px}
- h2,h3{color:#1769e0;margin-top:20px}
- p{margin:8px 0;white-space:pre-wrap}
- li{margin:5px 0}
- .concept-map{margin-top:20px}
- .map-center{background:#1769e0;color:white;padding:15px;text-align:center;font-weight:bold;margin:20px auto;width:fit-content}
- .map-branches{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
- .map-branch{border:1px solid #cfe0fb;padding:13px;border-radius:10px}
- @media print{body{padding:12mm}}
- </style></head><body>
- <h1>${escapeHTML(item.title)}</h1>${body}
- <p style="margin-top:30px;text-align:center;color:#718096;font-size:11px">LEARNIX · Materiale didattico</p>
- </body></html>`;
-}
-function formatTextHTML(text){
- return (text||"").split(/\r?\n/).map(line=>{
-  const s=line.trim();
-  if(!s)return "";
-  const h=s.match(/^(#{1,3})\s+(.+)/);
-  if(h)return `<h${h[1].length}>${escapeHTML(h[2].replace(/\*\*/g,""))}</h${h[1].length}>`;
-  const bullet=s.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
-  if(bullet)return `<p>• ${escapeHTML(bullet[1].replace(/\*\*/g,""))}</p>`;
-  return `<p>${escapeHTML(s.replace(/\*\*/g,""))}</p>`;
- }).join("");
-}
-
-function escapeHTML(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function downloadBlob(blob,name){
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download=name;
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
-
-/* QUIZ STUDENTE: domande interattive con risposte cliccabili */
 function startQuizFromExplanation(topic){
- const subject=(topic||lastStudentTopic||"l'argomento appena studiato").trim();
- activity.studentQuizzes++;
- updateActivityDisplay();
  showPanel("student-lumi");
- beginInteractiveQuiz(subject,"Livello adeguato allo studente");
+ beginInteractiveQuiz(topic,"Livello adeguato allo studente");
 }
 
 async function createStudentQuiz(){
@@ -865,28 +597,40 @@ async function requestQuizAI(prompt){
 function parseAndValidateQuiz(responseText){
  let raw=String(responseText||"").trim();
  raw=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"").trim();
+ let parsed=null;
  const first=raw.indexOf("{");
  const last=raw.lastIndexOf("}");
- if(first<0||last<first)throw new Error("Formato JSON non trovato.");
- const parsed=JSON.parse(raw.slice(first,last+1));
- if(!parsed||!Array.isArray(parsed.questions)||parsed.questions.length!==5)
-  throw new Error("Il quiz non contiene esattamente 5 domande.");
- parsed.questions.forEach((q,index)=>{
-  if(!q||typeof q.question!=="string"||!q.question.trim())
-   throw new Error("Testo mancante nella domanda "+(index+1)+".");
-  if(!Array.isArray(q.options)||q.options.length!==4)
-   throw new Error("La domanda "+(index+1)+" non contiene 4 alternative.");
-  if(q.options.filter(o=>o&&o.correct===true).length!==1)
-   throw new Error("La domanda "+(index+1)+" non ha una sola risposta corretta.");
-  q.options.forEach((o,j)=>{
-   if(!o||typeof o.text!=="string"||!o.text.trim())
-    throw new Error("Alternativa "+(j+1)+" mancante nella domanda "+(index+1)+".");
-   if(typeof o.explanation!=="string"||!o.explanation.trim())
-    o.explanation=o.correct===true?"Questa è la risposta corretta.":"Questa alternativa non è corretta.";
+ if(first>=0&&last>first){
+  try{parsed=JSON.parse(raw.slice(first,last+1));}catch(e){parsed=null;}
+ }
+ if(!parsed)throw new Error("La risposta non contiene un JSON leggibile.");
+ let list=Array.isArray(parsed)?parsed:parsed.questions||parsed.quiz||parsed.items;
+ if(!Array.isArray(list)||list.length<5)throw new Error("Non sono arrivate cinque domande complete.");
+ list=list.slice(0,5).map((q,index)=>{
+  const question=String(q.question||q.text||q.prompt||"").trim();
+  let opts=q.options||q.answers||q.choices;
+  if(!question||!Array.isArray(opts)||opts.length<4)throw new Error("Domanda "+(index+1)+" incompleta.");
+  opts=opts.slice(0,4).map((o,j)=>{
+   if(typeof o==="string")return {text:o,correct:false,explanation:""};
+   return {text:String(o.text??o.label??o.answer??o.value??"").trim(),correct:o.correct===true||o.isCorrect===true||o.is_correct===true||o.correct===1,explanation:String(o.explanation||o.feedback||"").trim()};
   });
-  if(typeof q.topic!=="string"||!q.topic.trim())q.topic=q.question;
+  let correctCount=opts.filter(o=>o.correct).length;
+  if(correctCount===0){
+   let key=q.correctAnswer??q.correct_answer??q.answer??q.correctIndex??q.correct_index;
+   if(typeof key==="number"&&opts[key])opts[key].correct=true;
+   else if(typeof key==="string"){
+    const k=key.trim();
+    const byText=opts.find(o=>o.text.toLowerCase()===k.toLowerCase());
+    const byLetter=opts["ABCD".indexOf(k.toUpperCase())];
+    if(byText)byText.correct=true;else if(byLetter)byLetter.correct=true;
+   }
+  }
+  if(opts.some(o=>!o.text))throw new Error("Alternativa mancante nella domanda "+(index+1)+".");
+  if(opts.filter(o=>o.correct).length!==1)throw new Error("La domanda "+(index+1)+" non ha una sola risposta corretta.");
+  opts.forEach(o=>{if(!o.explanation)o.explanation=o.correct?"Questa è la risposta corretta.":"Questa alternativa non risponde correttamente alla domanda.";});
+  return {question,options:opts,topic:String(q.topic||q.concept||question)};
  });
- return parsed.questions;
+ return list;
 }
 
 async function beginInteractiveQuiz(topic,level){
@@ -897,7 +641,7 @@ async function beginInteractiveQuiz(topic,level){
  messages.appendChild(card);
  messages.scrollTop=messages.scrollHeight;
  activeQuiz=null;
- const prompt=`Prepara ESATTAMENTE 5 domande a scelta multipla per uno studente sull'argomento: ${topic}. Livello: ${level}. Restituisci SOLO un oggetto JSON valido, senza markdown e senza testo aggiuntivo, nel formato {"questions":[{"question":"domanda","options":[{"text":"alternativa A","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa B","correct":true,"explanation":"spiegazione breve"},{"text":"alternativa C","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa D","correct":false,"explanation":"spiegazione breve"}],"topic":"concetto verificato"}]}. Regole obbligatorie: 5 domande; 4 alternative per domanda; una sola risposta corretta per domanda; correct deve essere il valore booleano true o false; tutte le proprietà e stringhe tra doppi apici; nessuna virgola finale; nessun ritorno a capo o virgolette non correttamente chiuse dentro le stringhe. Distribuisci le risposte corrette tra A, B, C e D. Contenuti corretti e adatti al livello.`;
+ const prompt=`Crea un quiz scolastico di 5 domande a scelta multipla sull'argomento: ${topic}. Livello: ${level}. Rispondi esclusivamente con JSON valido, senza testo prima o dopo. Struttura: {"questions":[{"question":"Testo della domanda","topic":"argomento da ripassare","options":[{"text":"Opzione A","correct":false,"explanation":"Motivo"},{"text":"Opzione B","correct":true,"explanation":"Motivo"},{"text":"Opzione C","correct":false,"explanation":"Motivo"},{"text":"Opzione D","correct":false,"explanation":"Motivo"}]}]}. Devono esserci esattamente 5 domande e 4 opzioni per domanda. In ogni domanda una sola opzione deve avere correct:true. Usa valori booleani true/false, non parole. Contenuti accurati e adatti al livello.`;
  try{
   let raw=await requestQuizAI(prompt);
   let questions;
@@ -905,7 +649,7 @@ async function beginInteractiveQuiz(topic,level){
    questions=parseAndValidateQuiz(raw);
   }catch(firstError){
    console.warn("Prima risposta quiz non valida; provo a correggerla.",firstError);
-   const repairPrompt=`Correggi il contenuto seguente e restituisci un quiz valido in JSON. Non cambiare i contenuti corretti, ma completa o correggi la struttura. Restituisci SOLO JSON valido, senza markdown o commenti, con esattamente 5 domande, 4 opzioni per domanda, una sola risposta corretta (boolean true/false), e i campi question, options, text, correct, explanation e topic. Non usare virgole finali. CONTENUTO DA CORREGGERE:\n${raw}`;
+   const repairPrompt=`Riscrivi questo quiz come JSON valido. Mantieni l'argomento e restituisci SOLO {"questions":[{"question":"...","topic":"...","options":[{"text":"...","correct":false,"explanation":"..."},{"text":"...","correct":true,"explanation":"..."},{"text":"...","correct":false,"explanation":"..."},{"text":"...","correct":false,"explanation":"..."}]}]}. Esattamente 5 domande e 4 opzioni per domanda, una sola correct:true per domanda. Quiz da sistemare:\n${raw}`;
    raw=await requestQuizAI(repairPrompt);
    questions=parseAndValidateQuiz(raw);
   }
@@ -958,7 +702,6 @@ function renderQuizResult(card){
  card.append(title,score,detail,again);
  activeQuiz=null;
 }
-
 /* STRUMENTI PROFESSORE */
 function startTeacherTask(type){
  const prompts={
@@ -1010,3 +753,4 @@ initializeApp();
 </script>
 </body>
 </html>
+
