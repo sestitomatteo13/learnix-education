@@ -7,6 +7,7 @@
 <meta name="description" content="LEARNIX: impara, insegna e crea con LUMI.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
 <style>
 :root{
  --blue:#1769e0;--dark:#12376c;--light:#f3f7ff;
@@ -18,7 +19,9 @@ body{font-family:Arial,sans-serif;background:var(--light);color:var(--text);min-
 button,input,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
-.primary,.secondary,.danger{border-radius:11px;padding:12px 17px;font-weight:700}
+.primary,.secondary,.danger{
+ border-radius:11px;padding:12px 17px;font-weight:700;
+}
 .primary{background:var(--blue);color:white}
 .primary:hover{background:#1053b8}
 .secondary{background:#e9f1ff;color:var(--blue)}
@@ -31,7 +34,9 @@ button{cursor:pointer;border:0}
 .hero h1{font-size:clamp(42px,6vw,68px);line-height:1.05;color:var(--dark);margin-bottom:25px}
 .hero h1 span{color:var(--blue)}
 .hero p{font-size:18px;line-height:1.7;color:#62728a;margin-bottom:25px}
-.hero-card,.auth-card,.card,.chat-box{background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}
+.hero-card,.auth-card,.card,.chat-box{
+ background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)
+}
 .hero-card{padding:35px;text-align:center}
 .hero-sphere,.lumi-orb{border-radius:50%;background:radial-gradient(circle at 35% 30%,#a9d2ff,#1769e0 65%,#10469d);box-shadow:0 8px 25px #1769e044}
 .hero-sphere{width:115px;height:115px;margin:0 auto 22px}
@@ -45,6 +50,12 @@ button{cursor:pointer;border:0}
 .field input,.field textarea{width:100%;padding:13px;border:1px solid var(--border);border-radius:10px;background:#fbfdff}
 .auth-card .primary{width:100%}
 .auth-switch{text-align:center;margin-top:18px;color:var(--muted)}
+.docs-link{display:inline-block;color:var(--blue);font-weight:700;text-decoration:none}
+.docs-link:hover{text-decoration:underline}
+.auth-legal{display:none;margin:4px 0 16px;padding:12px;background:#f4f8ff;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:#405777}
+.auth-legal.visible{display:block}
+.auth-legal label{display:flex;align-items:flex-start;gap:9px}
+.auth-legal input{margin-top:3px;flex-shrink:0}
 .text-button{background:none;color:var(--blue);font-weight:700}
 .status-message{margin-top:14px;color:var(--blue);font-size:14px;text-align:center}
 #app{min-height:100vh}
@@ -103,6 +114,7 @@ button{cursor:pointer;border:0}
 .slide-card{background:white;border:1px solid var(--border);border-radius:15px;padding:24px;min-height:180px;box-shadow:var(--shadow)}
 .slide-card h2{color:var(--blue);font-size:22px;margin-bottom:15px}
 .slide-card p,.slide-card li{line-height:1.6;color:#405777;margin:7px 0}
+
 .quiz-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin:12px 0;box-shadow:var(--shadow);max-width:760px}
 .quiz-progress{font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:700}
 .quiz-question{font-size:18px;line-height:1.5;color:var(--dark);margin:10px 0 16px}
@@ -113,20 +125,29 @@ button{cursor:pointer;border:0}
 .quiz-option.wrong{background:#fff0f0;border-color:#d96a6a;color:#963434}
 .quiz-feedback{margin-top:13px;padding:12px;border-radius:10px;background:#f1f6ff;line-height:1.5;color:#294363}
 .quiz-next{margin-top:14px}
-@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:60px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;padding-top:60px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:650px){
- .hero{padding:45px 18px}.app-layout{grid-template-columns:1fr}
+ .hero{padding:45px 18px}
+ .app-layout{grid-template-columns:1fr}
  .sidebar{display:flex;overflow-x:auto;padding:8px;gap:5px}
- .sidebar-label{display:none}.nav-button{width:auto;white-space:nowrap;margin:0}
- .main-content{padding:20px 14px}.grid,.grid.two{grid-template-columns:1fr}
- .topbar{padding:0 13px}.user-chip{display:none}
- .chat-messages{height:370px}.chat-input-area{flex-direction:column}
+ .sidebar-label{display:none}
+ .nav-button{width:auto;white-space:nowrap;margin:0}
+ .main-content{padding:20px 14px}
+ .grid,.grid.two{grid-template-columns:1fr}
+ .topbar{padding:0 13px}
+ .user-chip{display:none}
+ .chat-messages{height:370px}
+ .chat-input-area{flex-direction:column}
  .material-item{align-items:flex-start;flex-direction:column}
  .profile-row{flex-direction:column}
 }
 </style>
 </head>
 <body>
+
 <section id="landing">
  <nav class="landing-nav">
   <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
@@ -148,6 +169,9 @@ button{cursor:pointer;border:0}
    <p>Il tuo assistente intelligente per imparare e creare.</p>
   </div>
  </div>
+ <p style="text-align:center;padding:0 20px 30px;color:#718096;font-size:14px">
+  <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale LEARNIX</a>
+ </p>
 </section>
 
 <section id="auth" class="hidden">
@@ -164,6 +188,9 @@ button{cursor:pointer;border:0}
    </div>
    <div class="field">
     <label>Password</label><input id="auth-password" type="password" minlength="6" required>
+   </div>
+   <div class="auth-legal" id="auth-legal">
+    <label><input id="auth-legal-check" type="checkbox"> <span>Confermo di accettare i <strong>Termini e condizioni d'uso</strong> e dichiaro di aver preso visione dell' <strong>Informativa sulla privacy</strong>. <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Leggi la documentazione ufficiale</a>.</span></label>
    </div>
    <button class="primary" id="auth-submit">Accedi</button>
   </form>
@@ -281,7 +308,7 @@ button{cursor:pointer;border:0}
     </div>
    </section>
 
-   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti.</p>
+   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti. · <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale</a></p>
   </main>
  </div>
 </section>
@@ -329,16 +356,15 @@ function updateAuthView(){
  $("auth-subtitle").textContent=isRegister?"Registrati per entrare in LEARNIX.":"Bentornato! Accedi al tuo spazio LEARNIX.";
  $("name-field").classList.toggle("hidden",!isRegister);
  $("auth-name").required=isRegister;
+ $("auth-legal").classList.toggle("visible",isRegister);
+ $("auth-legal-check").required=isRegister;
+ if(!isRegister)$("auth-legal-check").checked=false;
  $("auth-submit").textContent=isRegister?"Registrati":"Accedi";
  $("auth-switch-text").textContent=isRegister?"Hai già un account?":"Non hai un account?";
  $("auth-switch-button").textContent=isRegister?"Accedi":"Registrati";
 }
 
-function toggleAuth(){
- isRegister=!isRegister;
- $("auth-status").textContent="";
- updateAuthView();
-}
+function toggleAuth(){isRegister=!isRegister;$("auth-status").textContent="";updateAuthView()}
 
 async function handleAuth(event){
  event.preventDefault();
@@ -351,6 +377,7 @@ async function handleAuth(event){
  const name=$("auth-name").value.trim();
  try{
   if(isRegister){
+   if(!$("auth-legal-check").checked)throw new Error("Per registrarti devi accettare i Termini e condizioni e confermare di aver preso visione dell'Informativa sulla privacy.");
    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{name}}});
    if(error)throw error;
    if(data.session){currentUser=data.user;await loadUserArea()}
@@ -458,7 +485,7 @@ function materialTitle(text){
  return (lines[0]||"Materiale didattico LEARNIX").replace(/^#+\s*/,"").replace(/\*/g,"").slice(0,90);
 }
 
-/* PROMPT DI QUALITÀ */
+/* PROMPT DI QUALITÀ: LUMI deve controllare le risposte */
 const qualityRules=`
 REGOLE OBBLIGATORIE DI QUALITÀ:
 - Rispondi in italiano corretto e adatto al livello scolastico richiesto.
@@ -480,6 +507,7 @@ const taskRules={
  explanation:`STRUMENTO: LEZIONE. Conduci prima una breve intervista al docente. Raccogli: materia, classe, argomento, durata prevista e obiettivo della lezione. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON preparare la lezione finché non hai raccolto tutti i dati. Poi crea una lezione completa con obiettivi, introduzione, spiegazione progressiva, esempi, riepilogo e domande finali. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`,
  slides:`STRUMENTO: PRESENTAZIONE. Conduci prima una breve intervista al docente. Raccogli: materia, classe/destinatari, argomento, numero di slide (tra 5 e 8) e stile/obiettivo. Chiedi SOLO il prossimo dato mancante, con una domanda chiara per messaggio. NON creare le slide finché non hai raccolto tutti i dati. Poi crea la presentazione usando per ogni diapositiva il formato SLIDE 1: titolo, testo breve, 3-5 punti chiave e suggerimento immagine. Alla fine del materiale completo aggiungi esattamente il marcatore [[MATERIALE_COMPLETO]].`
 };
+
 async function sendMessage(role){
  const input=$(role+"-input");
  const messages=$(role+"-messages");
@@ -490,6 +518,7 @@ async function sendMessage(role){
  addChatMessage(messages,text,"user");
  input.value="";
  button.disabled=true;button.textContent="Attendi...";
+
  const reply=addChatMessage(messages,"LUMI sta preparando una risposta... 💙","lumi");
 
  let prompt;
@@ -504,8 +533,8 @@ Aiuta il docente nella richiesta, chiedendo chiarimenti quando servono. Non crea
 Richiesta del docente: ${text}`;
  }else{
   prompt=`Agisci come tutor didattico. ${qualityRules}
-Spiega con chiarezza e con esempi adatti allo studente. Aiutalo a capire passo dopo passo.
-Richiesta: ${text}`;
+  Spiega con chiarezza e con esempi adatti allo studente. Aiutalo a capire passo dopo passo.
+  Richiesta: ${text}`;
  }
 
  chatHistory[role].push({role:"user",content:prompt});
@@ -565,134 +594,18 @@ function detectMaterialType(prompt,answer){
  if(/scheda|documento|esercizi/.test(t))return "document";
  return "general";
 }
-
-function saveTeacherMaterial(text,type){
+function saveTeacherMaterial(content,type){
  const item={
-  id:Date.now().toString(),
-  title:materialTitle(text),
-  text,
+  id:Date.now(),
+  title:materialTitle(content),
+  content,
   type:type||"general",
-  date:new Date().toLocaleString("it-IT")
+  date:new Date().toLocaleDateString("it-IT")
  };
  materials.unshift(item);
- materials=materials.slice(0,50);
  saveMaterials();
 }
 
-/* ESPORTAZIONE PDF */
-function downloadPDF(item){
- const w=window.open("","_blank");
- if(!w){alert("Consenti l'apertura delle finestre popup per scaricare il PDF.");return}
- const html=makePrintableHTML(item);
- w.document.open();
- w.document.write(html);
- w.document.close();
- w.onload=()=>{w.focus();w.print()};
-}
-
-/* WORD */
-function downloadWord(item){
- const html=makePrintableHTML(item);
- const blob=new Blob(["\ufeff",html],{type:"application/msword"});
- downloadBlob(blob,safeFileName(item.title)+".doc");
-}
-
-/* POWERPOINT */
-async function downloadPowerPoint(item){
- if(typeof pptxgen==="undefined"&&typeof PptxGenJS==="undefined"){
-  alert("La libreria PowerPoint non è disponibile. Ricarica la pagina.");
-  return;
- }
- try{
-  const Pptx=window.pptxgen||window.PptxGenJS;
-  const pptx=new Pptx();
-  pptx.layout="LAYOUT_WIDE";
-  pptx.author="LEARNIX";
-  pptx.subject="Presentazione didattica";
-  pptx.title=item.title;
-  pptx.company="LEARNIX";
-  pptx.lang="it-IT";
-  const chunks=parseSlides(item.text);
-  chunks.forEach((s,index)=>{
-   const slide=pptx.addSlide();
-   slide.background={color:"F3F7FF"};
-   slide.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.33,h:0.22,fill:{color:"1769E0"},line:{color:"1769E0"}});
-   slide.addText(s.title||("Slide "+(index+1)),{
-    x:0.65,y:0.65,w:12,h:0.7,fontFace:"Arial",fontSize:27,
-    bold:true,color:"12376C",margin:0
-   });
-   slide.addText(s.body||"",{
-    x:0.8,y:1.65,w:11.8,h:4.8,fontFace:"Arial",fontSize:18,
-    color:"263B59",breakLine:false,bullet:{indent:18},paraSpaceAfterPt:12,
-    valign:"top",margin:0.1
-   });
-   slide.addText("LEARNIX · "+(index+1),{
-    x:10.8,y:7.05,w:1.8,h:0.25,fontSize:9,color:"718096",align:"right"
-   });
-  });
-  await pptx.writeFile({fileName:safeFileName(item.title)+".pptx"});
- }catch(e){console.error(e);alert("Errore nella creazione del PowerPoint: "+e.message)}
-}
-
-function parseSlides(text){
- const lines=(text||"").split(/\r?\n/);
- const slides=[];
- let current=null;
- for(const line of lines){
-  const match=line.match(/^\s*(?:#+\s*)?(?:SLIDE|DIAPOSITIVA)\s*(\d+)?\s*[:\-–]\s*(.*)$/i);
-  if(match){
-   if(current)slides.push(current);
-   current={title:match[2]||("Slide "+(slides.length+1)),body:""};
-  }else if(current){
-   current.body+=(current.body?"\n":"")+line.replace(/\*\*/g,"").trim();
-  }
- }
- if(current)slides.push(current);
- if(!slides.length){
-  const blocks=(text||"").split(/\n(?=#{1,3}\s)/);
-  blocks.forEach((block,i)=>{
-   const ls=block.split("\n").filter(Boolean);
-   slides.push({title:(ls[0]||"Slide "+(i+1)).replace(/^#+\s*/,"").replace(/\*/g,""),body:ls.slice(1).join("\n")||block});
-  });
- }
- return slides.slice(0,20);
-}
-
-/* MAPPA CONCETTUALE */
-function parseMap(text){
- const lines=(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- let central="Argomento principale",branches=[],current=null;
- for(const line of lines){
-  const clean=line.replace(/\*\*/g,"");
-  const center=clean.match(/^(?:concetto centrale|tema centrale|argomento centrale)\s*:\s*(.+)/i);
-  if(center){central=center[1];continue}
-  const heading=clean.match(/^#{1,3}\s*(.+)|^(.{2,75}):$/);
-  const bullet=clean.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
-  if(heading){
-   current={title:(heading[1]||heading[2]).replace(/:$/,""),items:[]};
-   branches.push(current);
-  }else if(bullet){
-   if(!current){current={title:"Concetti principali",items:[]};branches.push(current)}
-   current.items.push(bullet[1]);
-  }else if(current){
-   current.items.push(clean);
-  }
- }
- return {central,branches:branches.slice(0,10)};
-}
-
-function makeMapHTML(map){
- let html=`<div class="concept-map"><h2 style="text-align:center;color:#1769e0">Mappa concettuale</h2>
- <div class="map-center">${escapeHTML(map.central)}</div><div class="map-branches">`;
- map.branches.forEach(b=>{
-  html+=`<div class="map-branch"><h3>${escapeHTML(b.title)}</h3><ul>`;
-  b.items.forEach(i=>html+=`<li>${escapeHTML(i)}</li>`);
-  html+="</ul></div>";
- });
- return html+"</div></div>";
-}
-
-/* ARCHIVIO MATERIALI */
 function renderMaterials(){
  const list=$("materials-list");
  if(!list)return;
@@ -708,65 +621,105 @@ function renderMaterials(){
   const title=document.createElement("strong");
   title.textContent=item.title;
   const date=document.createElement("p");
-  date.textContent=item.date+" · "+item.type;
   date.style.cssText="font-size:12px;color:#718096;margin-top:5px";
+  date.textContent=(item.type||"Materiale")+" · "+(item.date||"");
   info.append(title,date);
   const actions=document.createElement("div");
   actions.className="material-actions";
-  actions.append(
-   makeButton("Apri","secondary",()=>openMaterial(item)),
-   makeButton("PDF","secondary",()=>downloadPDF(item)),
-   makeButton("Word","secondary",()=>downloadWord(item))
-  );
-  if(item.type==="slides")actions.append(makeButton("PowerPoint","primary",()=>downloadPowerPoint(item)));
-  if(item.type==="map")actions.append(makeButton("Mappa grafica","primary",()=>openMaterial(item)));
-  row.append(info,actions);
-  list.appendChild(row);
+  const open=document.createElement("button");
+  open.className="secondary";open.textContent="Apri";
+  open.onclick=()=>openMaterial(item.id);
+  const pdf=document.createElement("button");
+  pdf.className="secondary";pdf.textContent="PDF";
+  pdf.onclick=()=>printMaterial(item.id);
+  const word=document.createElement("button");
+  word.className="secondary";word.textContent="Word";
+  word.onclick=()=>exportWord(item.id);
+  const remove=document.createElement("button");
+  remove.className="danger";remove.textContent="Elimina";
+  remove.onclick=()=>deleteMaterial(item.id);
+  actions.append(open,pdf,word,remove);
+  if(item.type==="slides"){
+   const ppt=document.createElement("button");
+   ppt.className="secondary";ppt.textContent="PowerPoint";
+   ppt.onclick=()=>exportPowerPoint(item.id);
+   actions.insertBefore(ppt,remove);
+  }
+  row.append(info,actions);list.appendChild(row);
  });
 }
 
-function makeButton(label,cls,fn){
- const b=document.createElement("button");
- b.className=cls;b.textContent=label;b.onclick=fn;
- return b;
-}
-function openMaterial(item){
- const w=window.open("","_blank");
- if(!w){alert("Consenti i popup per aprire il materiale.");return}
- w.document.write(makePrintableHTML(item));
- w.document.close();
+function getMaterial(id){return materials.find(x=>x.id===id)}
+
+function openMaterial(id){
+ const item=getMaterial(id);if(!item)return;
+ const win=window.open("","_blank");
+ if(!win){alert("Consenti l'apertura della finestra per visualizzare il materiale.");return}
+ win.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${escapeHTML(item.title)}</title><style>body{font-family:Arial,sans-serif;max-width:850px;margin:40px auto;padding:20px;line-height:1.65;color:#20324c}h1{color:#1769e0}pre{white-space:pre-wrap;font:inherit}</style></head><body><h1>${escapeHTML(item.title)}</h1><pre>${escapeHTML(item.content)}</pre></body></html>`);
+ win.document.close();
 }
 
-function makePrintableHTML(item){
- let body;
- if(item.type==="map")body=makeMapHTML(parseMap(item.text));
- else body=formatTextHTML(item.text);
- return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
- <title>${escapeHTML(item.title)}</title>
- <style>
- body{font-family:Arial,sans-serif;color:#17243a;padding:35px;line-height:1.6}
- h1{color:#12376c;border-bottom:3px solid #1769e0;padding-bottom:12px}
- h2,h3{color:#1769e0;margin-top:20px}
- p{margin:8px 0;white-space:pre-wrap}
- li{margin:5px 0}
- .concept-map{margin-top:20px}
- .map-center{background:#1769e0;color:white;padding:15px;text-align:center;font-weight:bold;margin:20px auto;width:fit-content}
- .map-branches{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
- .map-branch{border:1px solid #cfe0fb;padding:13px;border-radius:10px}
- @media print{body{padding:12mm}}
- </style></head><body>
- <h1>${escapeHTML(item.title)}</h1>${body}
- <p style="margin-top:30px;text-align:center;color:#718096;font-size:11px">LEARNIX · Materiale didattico</p>
- </body></html>`;
+function printMaterial(id){
+ const item=getMaterial(id);if(!item)return;
+ const win=window.open("","_blank");
+ if(!win){alert("Consenti l'apertura della finestra per esportare il PDF.");return}
+ win.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${escapeHTML(item.title)}</title><style>body{font-family:Arial,sans-serif;max-width:850px;margin:35px auto;padding:20px;line-height:1.6;color:#20324c}h1{color:#1769e0}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:0}}</style></head><body><h1>${escapeHTML(item.title)}</h1><pre>${escapeHTML(item.content)}</pre><script>window.onload=()=>window.print();<\/script></body></html>`);
+ win.document.close();
 }
 
-function formatTextHTML(text){
- return (text||"").split(/\r?\n/).map(line=>{
+function exportWord(id){
+ const item=getMaterial(id);if(!item)return;
+ const html=`<!doctype html><html><head><meta charset="utf-8"></head><body><h1>${escapeHTML(item.title)}</h1><pre style="font-family:Arial;white-space:pre-wrap">${escapeHTML(item.content)}</pre></body></html>`;
+ const blob=new Blob(["\ufeff",html],{type:"application/msword"});
+ downloadBlob(blob,safeFileName(item.title)+".doc");
+}
+
+function parseSlides(content){
+ const blocks=content.split(/(?=SLIDE\s*\d+\s*:)/i).map(x=>x.trim()).filter(Boolean);
+ return blocks.map((block,index)=>{
+  const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);
+  let title=lines[0].replace(/^SLIDE\s*\d+\s*:\s*/i,"").replace(/^#+\s*/,"");
+  const body=lines.slice(1).map(x=>x.replace(/^[-•*]\s*/,"").replace(/^#+\s*/,"")).filter(Boolean);
+  return {title:title||"Diapositiva "+(index+1),body};
+ });
+}
+
+async function exportPowerPoint(id){
+ const item=getMaterial(id);if(!item)return;
+ if(typeof pptxgen!=="function"){alert("La libreria PowerPoint non è disponibile. Controlla la connessione.");return}
+ const slides=parseSlides(item.content);
+ if(!slides.length){alert("Non ho trovato diapositive da esportare.");return}
+ try{
+  const pptx=new pptxgen();
+  pptx.layout="LAYOUT_WIDE";
+  pptx.author="LEARNIX";
+  pptx.subject=item.title;
+  pptx.title=item.title;
+  slides.forEach((s,i)=>{
+   const slide=pptx.addSlide();
+   slide.background={color:"F3F7FF"};
+   slide.addText(s.title,{x:0.65,y:0.55,w:12,h:0.8,fontFace:"Arial",fontSize:27,bold:true,color:"1769E0"});
+   const body=s.body.map(x=>"• "+x).join("\n");
+   slide.addText(body,{x:0.85,y:1.65,w:11.5,h:5.1,fontFace:"Arial",fontSize:19,color:"233B5D",breakLine:false,fit:"shrink"});
+   slide.addText("LEARNIX · "+(i+1),{x:10.8,y:7.05,w:1.8,h:0.25,fontFace:"Arial",fontSize:9,color:"718096",align:"right"});
+  });
+  await pptx.writeFile({fileName:safeFileName(item.title)+".pptx"});
+ }catch(e){console.error(e);alert("Errore durante la creazione del PowerPoint.")}
+}
+
+function deleteMaterial(id){
+ if(!confirm("Vuoi eliminare questo materiale?"))return;
+ materials=materials.filter(x=>x.id!==id);
+ saveMaterials();
+}
+
+function formatMaterialHTML(content){
+ return String(content||"").split("\n").map(line=>{
   const s=line.trim();
-  if(!s)return "";
-  const h=s.match(/^(#{1,3})\s+(.+)/);
-  if(h)return `<h${h[1].length}>${escapeHTML(h[2].replace(/\*\*/g,""))}</h${h[1].length}>`;
-  const bullet=s.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
+  if(!s)return "<br>";
+  if(/^#{1,3}\s/.test(s))return `<h2>${escapeHTML(s.replace(/^#+\s*/,""))}</h2>`;
+  if(/^\*\*.+\*\*$/.test(s))return `<h3>${escapeHTML(s.replace(/\*\*/g,""))}</h3>`;
+  const bullet=s.match(/^[-•]\s+(.+)/);
   if(bullet)return `<p>• ${escapeHTML(bullet[1].replace(/\*\*/g,""))}</p>`;
   return `<p>${escapeHTML(s.replace(/\*\*/g,""))}</p>`;
  }).join("");
@@ -783,8 +736,7 @@ function downloadBlob(blob,name){
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-
-/* QUIZ STUDENTE */
+/* QUIZ STUDENTE: domande gestite una alla volta dalla pagina */
 function startQuizFromExplanation(topic){
  const subject=(topic||lastStudentTopic||"l'argomento appena studiato").trim();
  activity.studentQuizzes++;
@@ -814,78 +766,30 @@ async function requestQuizAI(prompt){
  return data.response.trim();
 }
 
-/* PARSER QUIZ PIÙ TOLLERANTE:
-   corregge le virgole finali e le proprietà non racchiuse tra doppi apici. */
-function extractQuizJSON(responseText){
+function parseAndValidateQuiz(responseText){
  let raw=String(responseText||"").trim();
  raw=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"").trim();
-
  const first=raw.indexOf("{");
  const last=raw.lastIndexOf("}");
  if(first<0||last<first)throw new Error("Formato JSON non trovato.");
-
- raw=raw.slice(first,last+1);
-
- try{return JSON.parse(raw)}catch(firstError){
-  let fixed="";
-  let inString=false;
-  let escaped=false;
-
-  for(let i=0;i<raw.length;i++){
-   const ch=raw[i];
-
-   if(inString){
-    fixed+=ch;
-    if(escaped){escaped=false;continue}
-    if(ch==="\\"){escaped=true;continue}
-    if(ch==='"')inString=false;
-    continue;
-   }
-
-   if(ch==='"'){inString=true;fixed+=ch;continue}
-
-   /* Rimuove virgole prima di parentesi di chiusura. */
-   if(ch===","){
-    let j=i+1;
-    while(j<raw.length&&/\s/.test(raw[j]))j++;
-    if(raw[j]==="}"||raw[j]==="]")continue;
-   }
-
-   fixed+=ch;
-  }
-
-  /* Mette tra doppi apici le proprietà non quotate. */
-  fixed=fixed.replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)(\s*:)/g,'$1"$2"$3');
-
-  return JSON.parse(fixed);
- }
-}
-
-function parseAndValidateQuiz(responseText){
- const parsed=extractQuizJSON(responseText);
-
+ const parsed=JSON.parse(raw.slice(first,last+1));
  if(!parsed||!Array.isArray(parsed.questions)||parsed.questions.length!==5)
   throw new Error("Il quiz non contiene esattamente 5 domande.");
-
  parsed.questions.forEach((q,index)=>{
   if(!q||typeof q.question!=="string"||!q.question.trim())
    throw new Error("Testo mancante nella domanda "+(index+1)+".");
   if(!Array.isArray(q.options)||q.options.length!==4)
    throw new Error("La domanda "+(index+1)+" non contiene 4 alternative.");
-
   if(q.options.filter(o=>o&&o.correct===true).length!==1)
    throw new Error("La domanda "+(index+1)+" non ha una sola risposta corretta.");
-
   q.options.forEach((o,j)=>{
    if(!o||typeof o.text!=="string"||!o.text.trim())
     throw new Error("Alternativa "+(j+1)+" mancante nella domanda "+(index+1)+".");
    if(typeof o.explanation!=="string"||!o.explanation.trim())
     o.explanation=o.correct===true?"Questa è la risposta corretta.":"Questa alternativa non è corretta.";
   });
-
   if(typeof q.topic!=="string"||!q.topic.trim())q.topic=q.question;
  });
-
  return parsed.questions;
 }
 
@@ -897,50 +801,20 @@ async function beginInteractiveQuiz(topic,level){
  messages.appendChild(card);
  messages.scrollTop=messages.scrollHeight;
  activeQuiz=null;
-
- const prompt=`Prepara ESATTAMENTE 5 domande a scelta multipla per uno studente sull'argomento: ${topic}. Livello: ${level}.
-
-Restituisci SOLO un oggetto JSON valido, senza markdown e senza testo aggiuntivo, nel formato:
-{"questions":[{"question":"domanda","options":[{"text":"alternativa A","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa B","correct":true,"explanation":"spiegazione breve"},{"text":"alternativa C","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa D","correct":false,"explanation":"spiegazione breve"}],"topic":"concetto verificato"}]}
-
-Regole obbligatorie:
-- Esattamente 5 domande.
-- Esattamente 4 alternative per domanda.
-- Una sola risposta corretta per domanda.
-- correct deve essere il valore booleano true o false.
-- Tutte le proprietà e stringhe tra doppi apici.
-- Nessuna virgola finale.
-- Non inserire testo prima o dopo il JSON.
-- Distribuisci le risposte corrette tra A, B, C e D.
-- Contenuti corretti e adatti al livello.
-- Controlla che il JSON sia valido prima di inviarlo.`;
-
+ const prompt=`Prepara ESATTAMENTE 5 domande a scelta multipla per uno studente sull'argomento: ${topic}. Livello: ${level}. Restituisci SOLO un oggetto JSON valido, senza markdown e senza testo aggiuntivo, nel formato {"questions":[{"question":"domanda","options":[{"text":"alternativa A","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa B","correct":true,"explanation":"spiegazione breve"},{"text":"alternativa C","correct":false,"explanation":"spiegazione breve"},{"text":"alternativa D","correct":false,"explanation":"spiegazione breve"}],"topic":"concetto verificato"}]}. Regole obbligatorie: 5 domande; 4 alternative per domanda; una sola risposta corretta per domanda; correct deve essere il valore booleano true o false; tutte le proprietà e stringhe tra doppi apici; nessuna virgola finale; nessun ritorno a capo o virgolette non correttamente chiuse dentro le stringhe. Distribuisci le risposte corrette tra A, B, C e D. Contenuti corretti e adatti al livello.`;
  try{
   let raw=await requestQuizAI(prompt);
   let questions;
-
   try{
    questions=parseAndValidateQuiz(raw);
   }catch(firstError){
    console.warn("Prima risposta quiz non valida; provo a correggerla.",firstError);
-
-   const repairPrompt=`Riscrivi il contenuto seguente come JSON valido. Correggi la sintassi senza cambiare le informazioni corrette.
-
-Restituisci SOLO JSON valido, senza markdown o commenti.
-Deve contenere esattamente 5 domande, 4 opzioni per domanda, una sola risposta corretta per domanda e i campi question, options, text, correct, explanation e topic.
-Usa sempre doppi apici per proprietà e stringhe. Non usare virgole finali.
-Controlla la validità del JSON prima di inviarlo.
-
-CONTENUTO DA CORREGGERE:
-${raw}`;
-
+   const repairPrompt=`Correggi il contenuto seguente e restituisci un quiz valido in JSON. Non cambiare i contenuti corretti, ma completa o correggi la struttura. Restituisci SOLO JSON valido, senza markdown o commenti, con esattamente 5 domande, 4 opzioni per domanda, una sola risposta corretta (boolean true/false), e i campi question, options, text, correct, explanation e topic. Non usare virgole finali. CONTENUTO DA CORREGGERE:\n${raw}`;
    raw=await requestQuizAI(repairPrompt);
    questions=parseAndValidateQuiz(raw);
   }
-
   activeQuiz={questions,index:0,score:0,missed:[]};
   renderQuizQuestion(card);
-
  }catch(error){
   console.error("Errore quiz:",error);
   card.textContent="Non sono riuscito a preparare il quiz in modo corretto. Riprova tra poco oppure modifica l'argomento.";
@@ -950,86 +824,41 @@ ${raw}`;
 function renderQuizQuestion(card){
  const q=activeQuiz.questions[activeQuiz.index];
  card.innerHTML="";
-
- const progress=document.createElement("div");
- progress.className="quiz-progress";
- progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
-
- const title=document.createElement("h3");
- title.className="quiz-question";
- title.textContent=q.question;
+ const progress=document.createElement("div");progress.className="quiz-progress";progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
+ const title=document.createElement("h3");title.className="quiz-question";title.textContent=q.question;
  card.append(progress,title);
-
- const feedback=document.createElement("div");
- feedback.className="quiz-feedback hidden";
-
+ const feedback=document.createElement("div");feedback.className="quiz-feedback hidden";
  q.options.forEach(option=>{
-  const b=document.createElement("button");
-  b.type="button";
-  b.className="quiz-option";
-  b.textContent=option.text;
-
+  const b=document.createElement("button");b.type="button";b.className="quiz-option";b.textContent=option.text;
   b.addEventListener("click",()=>{
    card.querySelectorAll(".quiz-option").forEach(x=>x.disabled=true);
-
    const correct=option.correct===true;
    if(correct)activeQuiz.score++;
    else activeQuiz.missed.push(q.topic||q.question);
-
-   q.options.forEach((o,i)=>{
-    const btn=card.querySelectorAll(".quiz-option")[i];
-    if(o.correct)btn.classList.add("correct");
-    else if(o===option)btn.classList.add("wrong");
-   });
-
+   q.options.forEach((o,i)=>{const btn=card.querySelectorAll(".quiz-option")[i];if(o.correct)btn.classList.add("correct");else if(o===option)btn.classList.add("wrong")});
    feedback.classList.remove("hidden");
    const right=q.options.find(o=>o.correct===true);
-   feedback.textContent=(correct?"✅ Esatto! ":"❌ Non proprio. ")+option.explanation+
-    (correct?"":" La risposta corretta è: "+right.text+". "+right.explanation);
-
+   feedback.textContent=(correct?"✅ Esatto! ":"❌ Non proprio. ")+option.explanation+(correct?"":" La risposta corretta è: "+right.text+". "+right.explanation);
    next.classList.remove("hidden");
   });
-
   card.appendChild(b);
  });
-
  card.appendChild(feedback);
-
- const next=document.createElement("button");
- next.type="button";
- next.className="primary quiz-next hidden";
- next.textContent=activeQuiz.index===4?"Vedi il risultato":"Prossima domanda ➜";
-
+ const next=document.createElement("button");next.type="button";next.className="primary quiz-next hidden";next.textContent=activeQuiz.index===4?"Vedi il risultato":"Prossima domanda ➜";
  next.addEventListener("click",()=>{
   activeQuiz.index++;
   if(activeQuiz.index<activeQuiz.questions.length)renderQuizQuestion(card);
   else renderQuizResult(card);
  });
-
  card.appendChild(next);
 }
 
 function renderQuizResult(card){
  card.innerHTML="";
- const title=document.createElement("h3");
- title.className="quiz-question";
- title.textContent="Quiz completato! 🎉";
-
- const score=document.createElement("p");
- score.className="quiz-progress";
- score.textContent=`Hai ottenuto ${activeQuiz.score} risposte corrette su 5.`;
-
- const detail=document.createElement("p");
- detail.className="quiz-feedback";
- detail.textContent=activeQuiz.missed.length
-  ?"Argomenti da ripassare: "+[...new Set(activeQuiz.missed)].join("; ")
-  :"Ottimo lavoro: hai risposto correttamente a tutte le domande!";
-
- const again=document.createElement("button");
- again.className="primary quiz-next";
- again.textContent="Crea un altro quiz";
- again.onclick=()=>showPanel("student-quiz");
-
+ const title=document.createElement("h3");title.className="quiz-question";title.textContent="Quiz completato! 🎉";
+ const score=document.createElement("p");score.className="quiz-progress";score.textContent=`Hai ottenuto ${activeQuiz.score} risposte corrette su 5.`;
+ const detail=document.createElement("p");detail.className="quiz-feedback";detail.textContent=activeQuiz.missed.length?"Argomenti da ripassare: "+[...new Set(activeQuiz.missed)].join("; "):"Ottimo lavoro: hai risposto correttamente a tutte le domande!";
+ const again=document.createElement("button");again.className="primary quiz-next";again.textContent="Crea un altro quiz";again.onclick=()=>showPanel("student-quiz");
  card.append(title,score,detail,again);
  activeQuiz=null;
 }
@@ -1046,10 +875,8 @@ function startTeacherTask(type){
  activeTeacherTask=type;
  teacherTaskReady=false;
  chatHistory.teacher=[];
-
  const messages=$("teacher-messages");
  messages.innerHTML='<div class="chat-message lumi">Ciao Professore! 💙 Ti farò alcune domande e preparerò il materiale solo dopo aver raccolto le informazioni necessarie.</div>';
-
  showPanel("teacher-lumi");
  $("teacher-input").value=prompts[type]||"Vorrei preparare un materiale didattico. Fammi prima le domande necessarie.";
  $("teacher-input").focus();
