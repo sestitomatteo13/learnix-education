@@ -26,8 +26,7 @@ button{cursor:pointer;border:0}
 .primary:hover{background:#1053b8}
 .secondary{background:#e9f1ff;color:var(--blue)}
 .danger{background:#fff0f0;color:#c03939}
-.brand{display:flex;align-items:center;gap:10px;color:var(--dark);font-size:23px;font-weight:800;letter-spacing:1px}
-.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--blue);color:white;display:grid;place-items:center;font-size:23px;font-weight:500}
+.brand{display:flex;align-items:center;color:var(--blue);font-family:Arial,sans-serif;font-size:27px;font-weight:900;font-style:italic;letter-spacing:-1.6px;line-height:1;transform:scaleX(.94);transform-origin:left center}
 #landing{min-height:100vh;background:radial-gradient(circle at 85% 20%,#dceaff,transparent 35%),linear-gradient(135deg,#f8fbff,#edf4ff)}
 .landing-nav{height:85px;max-width:1180px;margin:auto;padding:0 25px;display:flex;align-items:center;justify-content:space-between}
 .hero{max-width:1180px;margin:auto;padding:100px 25px 120px;display:grid;grid-template-columns:1.2fr .8fr;gap:50px;align-items:center}
@@ -150,7 +149,7 @@ button{cursor:pointer;border:0}
 
 <section id="landing">
  <nav class="landing-nav">
-  <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
+  <div class="brand">LEARNIX</div>
   <div>
    <button class="secondary" onclick="openAuth(false)">Accedi</button>
    <button class="primary" onclick="openAuth(true)">Inizia ora</button>
@@ -172,11 +171,17 @@ button{cursor:pointer;border:0}
  <p style="text-align:center;padding:0 20px 30px;color:#718096;font-size:14px">
   <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale LEARNIX</a>
  </p>
+ <footer class="landing-footer" style="background:#fff;border-top:1px solid var(--border);padding:38px 24px 28px;text-align:center">
+  <div class="brand" style="justify-content:center;font-size:31px;margin-bottom:14px">LEARNIX</div>
+  <p style="color:#718096;line-height:1.7;margin:0 auto 12px;max-width:620px">Per assistenza, segnalazioni, problemi tecnici o richieste di informazioni, scrivi al nostro indirizzo email.</p>
+  <a class="docs-link" href="mailto:info.learnix2026@gmail.com" style="font-size:16px">info.learnix2026@gmail.com</a>
+  <p style="color:#9aa8bb;font-size:12px;margin-top:22px">© 2026 LEARNIX · Impara senza limiti.</p>
+ </footer>
 </section>
 
 <section id="auth" class="hidden">
  <div class="auth-card">
-  <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
+  <div class="brand">LEARNIX</div>
   <h1 id="auth-title">Accedi</h1>
   <p class="auth-subtitle" id="auth-subtitle">Bentornato! Accedi al tuo spazio LEARNIX.</p>
   <form id="auth-form" onsubmit="handleAuth(event)">
@@ -204,7 +209,7 @@ button{cursor:pointer;border:0}
 
 <section id="app" class="hidden">
  <header class="topbar">
-  <div class="brand"><div class="brand-mark">L</div>LEARNIX</div>
+  <div class="brand">LEARNIX</div>
   <div class="topbar-right">
    <span class="user-chip" id="top-user">Il tuo spazio</span>
    <button class="secondary" onclick="showPanel('profile')">Profilo</button>
@@ -330,7 +335,6 @@ const $=id=>document.getElementById(id);
 
 let materials=[];
 try{materials=JSON.parse(localStorage.getItem("learnix_materials")||"[]")}catch(e){materials=[]}
-
 function saveMaterials(){
  localStorage.setItem("learnix_materials",JSON.stringify(materials));
  renderMaterials();
@@ -585,7 +589,6 @@ Richiesta del docente: ${text}`;
   updateActivityDisplay();
  }
 }
-
 function detectMaterialType(prompt,answer){
  const t=(prompt+" "+answer).toLowerCase();
  if(/mappa concettuale/.test(t))return "map";
@@ -594,18 +597,133 @@ function detectMaterialType(prompt,answer){
  if(/scheda|documento|esercizi/.test(t))return "document";
  return "general";
 }
-function saveTeacherMaterial(content,type){
+
+function saveTeacherMaterial(text,type){
  const item={
-  id:Date.now(),
-  title:materialTitle(content),
-  content,
+  id:Date.now().toString(),
+  title:materialTitle(text),
+  text,
   type:type||"general",
-  date:new Date().toLocaleDateString("it-IT")
+  date:new Date().toLocaleString("it-IT")
  };
  materials.unshift(item);
+ materials=materials.slice(0,50);
  saveMaterials();
 }
+/* ESPORTAZIONE PDF: usa la stampa del browser */
+function downloadPDF(item){
+ const w=window.open("","_blank");
+ if(!w){alert("Consenti l'apertura delle finestre popup per scaricare il PDF.");return}
+ const html=makePrintableHTML(item);
+ w.document.open();
+ w.document.write(html);
+ w.document.close();
+ w.onload=()=>{w.focus();w.print()};
+}
 
+/* WORD: genera un documento .doc compatibile con Word */
+function downloadWord(item){
+ const html=makePrintableHTML(item);
+ const blob=new Blob(["\ufeff",html],{type:"application/msword"});
+ downloadBlob(blob,safeFileName(item.title)+".doc");
+}
+
+/* POWERPOINT: crea un vero file .pptx */
+async function downloadPowerPoint(item){
+ if(typeof pptxgen==="undefined"&&typeof PptxGenJS==="undefined"){
+  alert("La libreria PowerPoint non è disponibile. Ricarica la pagina.");
+  return;
+ }
+ try{
+  const Pptx=window.pptxgen||window.PptxGenJS;
+  const pptx=new Pptx();
+  pptx.layout="LAYOUT_WIDE";
+  pptx.author="LEARNIX";
+  pptx.subject="Presentazione didattica";
+  pptx.title=item.title;
+  pptx.company="LEARNIX";
+  pptx.lang="it-IT";
+  const chunks=parseSlides(item.text);
+  chunks.forEach((s,index)=>{
+   const slide=pptx.addSlide();
+   slide.background={color:"F3F7FF"};
+   slide.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.33,h:0.22,fill:{color:"1769E0"},line:{color:"1769E0"}});
+   slide.addText(s.title||("Slide "+(index+1)),{
+    x:0.65,y:0.65,w:12,h:0.7,fontFace:"Arial",fontSize:27,
+    bold:true,color:"12376C",margin:0
+   });
+   slide.addText(s.body||"",{
+    x:0.8,y:1.65,w:11.8,h:4.8,fontFace:"Arial",fontSize:18,
+    color:"263B59",breakLine:false,bullet:{indent:18},paraSpaceAfterPt:12,
+    valign:"top",margin:0.1
+   });
+   slide.addText("LEARNIX · "+(index+1),{
+    x:10.8,y:7.05,w:1.8,h:0.25,fontSize:9,color:"718096",align:"right"
+   });
+  });
+  await pptx.writeFile({fileName:safeFileName(item.title)+".pptx"});
+ }catch(e){console.error(e);alert("Errore nella creazione del PowerPoint: "+e.message)}
+}
+
+function parseSlides(text){
+ const lines=(text||"").split(/\r?\n/);
+ const slides=[];
+ let current=null;
+ for(const line of lines){
+  const match=line.match(/^\s*(?:#+\s*)?(?:SLIDE|SLIDE|DIAPOSITIVA)\s*(\d+)?\s*[:\-–]\s*(.*)$/i);
+  if(match){
+   if(current)slides.push(current);
+   current={title:match[2]||("Slide "+(slides.length+1)),body:""};
+  }else if(current){
+   current.body+=(current.body?"\n":"")+line.replace(/\*\*/g,"").trim();
+  }
+ }
+ if(current)slides.push(current);
+ if(!slides.length){
+  const blocks=(text||"").split(/\n(?=#{1,3}\s)/);
+  blocks.forEach((block,i)=>{
+   const ls=block.split("\n").filter(Boolean);
+   slides.push({title:(ls[0]||"Slide "+(i+1)).replace(/^#+\s*/,"").replace(/\*/g,""),body:ls.slice(1).join("\n")||block});
+  });
+ }
+ return slides.slice(0,20);
+}
+
+/* MAPPA CONCETTUALE GRAFICA */
+function parseMap(text){
+ const lines=(text||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ let central="Argomento principale",branches=[],current=null;
+ for(const line of lines){
+  const clean=line.replace(/\*\*/g,"");
+  const center=clean.match(/^(?:concetto centrale|tema centrale|argomento centrale)\s*:\s*(.+)/i);
+  if(center){central=center[1];continue}
+  const heading=clean.match(/^#{1,3}\s*(.+)|^(.{2,75}):$/);
+  const bullet=clean.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
+  if(heading){
+   current={title:(heading[1]||heading[2]).replace(/:$/,""),items:[]};
+   branches.push(current);
+  }else if(bullet){
+   if(!current){current={title:"Concetti principali",items:[]};branches.push(current)}
+   current.items.push(bullet[1]);
+  }else if(current){
+   current.items.push(clean);
+  }
+ }
+ return {central,branches:branches.slice(0,10)};
+}
+
+function makeMapHTML(map){
+ let html=`<div class="concept-map"><h2 style="text-align:center;color:#1769e0">Mappa concettuale</h2>
+ <div class="map-center">${escapeHTML(map.central)}</div><div class="map-branches">`;
+ map.branches.forEach(b=>{
+  html+=`<div class="map-branch"><h3>${escapeHTML(b.title)}</h3><ul>`;
+  b.items.forEach(i=>html+=`<li>${escapeHTML(i)}</li>`);
+  html+="</ul></div>";
+ });
+ return html+"</div></div>";
+}
+
+/* ARCHIVIO MATERIALI: i pulsanti restano sempre disponibili */
 function renderMaterials(){
  const list=$("materials-list");
  if(!list)return;
@@ -621,105 +739,66 @@ function renderMaterials(){
   const title=document.createElement("strong");
   title.textContent=item.title;
   const date=document.createElement("p");
+  date.textContent=item.date+" · "+item.type;
   date.style.cssText="font-size:12px;color:#718096;margin-top:5px";
-  date.textContent=(item.type||"Materiale")+" · "+(item.date||"");
   info.append(title,date);
   const actions=document.createElement("div");
   actions.className="material-actions";
-  const open=document.createElement("button");
-  open.className="secondary";open.textContent="Apri";
-  open.onclick=()=>openMaterial(item.id);
-  const pdf=document.createElement("button");
-  pdf.className="secondary";pdf.textContent="PDF";
-  pdf.onclick=()=>printMaterial(item.id);
-  const word=document.createElement("button");
-  word.className="secondary";word.textContent="Word";
-  word.onclick=()=>exportWord(item.id);
-  const remove=document.createElement("button");
-  remove.className="danger";remove.textContent="Elimina";
-  remove.onclick=()=>deleteMaterial(item.id);
-  actions.append(open,pdf,word,remove);
-  if(item.type==="slides"){
-   const ppt=document.createElement("button");
-   ppt.className="secondary";ppt.textContent="PowerPoint";
-   ppt.onclick=()=>exportPowerPoint(item.id);
-   actions.insertBefore(ppt,remove);
-  }
-  row.append(info,actions);list.appendChild(row);
+  actions.append(
+   makeButton("Apri","secondary",()=>openMaterial(item)),
+   makeButton("PDF","secondary",()=>downloadPDF(item)),
+   makeButton("Word","secondary",()=>downloadWord(item))
+  );
+  if(item.type==="slides")actions.append(makeButton("PowerPoint","primary",()=>downloadPowerPoint(item)));
+  if(item.type==="map")actions.append(makeButton("Mappa grafica","primary",()=>openMaterial(item)));
+  row.append(info,actions);
+  list.appendChild(row);
  });
 }
 
-function getMaterial(id){return materials.find(x=>x.id===id)}
-
-function openMaterial(id){
- const item=getMaterial(id);if(!item)return;
- const win=window.open("","_blank");
- if(!win){alert("Consenti l'apertura della finestra per visualizzare il materiale.");return}
- win.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${escapeHTML(item.title)}</title><style>body{font-family:Arial,sans-serif;max-width:850px;margin:40px auto;padding:20px;line-height:1.65;color:#20324c}h1{color:#1769e0}pre{white-space:pre-wrap;font:inherit}</style></head><body><h1>${escapeHTML(item.title)}</h1><pre>${escapeHTML(item.content)}</pre></body></html>`);
- win.document.close();
+function makeButton(label,cls,fn){
+ const b=document.createElement("button");
+ b.className=cls;b.textContent=label;b.onclick=fn;
+ return b;
 }
 
-function printMaterial(id){
- const item=getMaterial(id);if(!item)return;
- const win=window.open("","_blank");
- if(!win){alert("Consenti l'apertura della finestra per esportare il PDF.");return}
- win.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${escapeHTML(item.title)}</title><style>body{font-family:Arial,sans-serif;max-width:850px;margin:35px auto;padding:20px;line-height:1.6;color:#20324c}h1{color:#1769e0}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:0}}</style></head><body><h1>${escapeHTML(item.title)}</h1><pre>${escapeHTML(item.content)}</pre><script>window.onload=()=>window.print();<\/script></body></html>`);
- win.document.close();
+function openMaterial(item){
+ const w=window.open("","_blank");
+ if(!w){alert("Consenti i popup per aprire il materiale.");return}
+ w.document.write(makePrintableHTML(item));
+ w.document.close();
 }
 
-function exportWord(id){
- const item=getMaterial(id);if(!item)return;
- const html=`<!doctype html><html><head><meta charset="utf-8"></head><body><h1>${escapeHTML(item.title)}</h1><pre style="font-family:Arial;white-space:pre-wrap">${escapeHTML(item.content)}</pre></body></html>`;
- const blob=new Blob(["\ufeff",html],{type:"application/msword"});
- downloadBlob(blob,safeFileName(item.title)+".doc");
+function makePrintableHTML(item){
+ let body;
+ if(item.type==="map")body=makeMapHTML(parseMap(item.text));
+ else body=formatTextHTML(item.text);
+ return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
+ <title>${escapeHTML(item.title)}</title>
+ <style>
+ body{font-family:Arial,sans-serif;color:#17243a;padding:35px;line-height:1.6}
+ h1{color:#12376c;border-bottom:3px solid #1769e0;padding-bottom:12px}
+ h2,h3{color:#1769e0;margin-top:20px}
+ p{margin:8px 0;white-space:pre-wrap}
+ li{margin:5px 0}
+ .concept-map{margin-top:20px}
+ .map-center{background:#1769e0;color:white;padding:15px;text-align:center;font-weight:bold;margin:20px auto;width:fit-content}
+ .map-branches{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+ .map-branch{border:1px solid #cfe0fb;padding:13px;border-radius:10px}
+ @media print{body{padding:12mm}}
+ </style></head><body>
+ <h1>${escapeHTML(item.title)}</h1>${body}
+ <p style="margin-top:30px;text-align:center;color:#718096;font-size:11px">LEARNIX · Materiale didattico</p>
+ </body></html>`;
 }
 
-function parseSlides(content){
- const blocks=content.split(/(?=SLIDE\s*\d+\s*:)/i).map(x=>x.trim()).filter(Boolean);
- return blocks.map((block,index)=>{
-  const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);
-  let title=lines[0].replace(/^SLIDE\s*\d+\s*:\s*/i,"").replace(/^#+\s*/,"");
-  const body=lines.slice(1).map(x=>x.replace(/^[-•*]\s*/,"").replace(/^#+\s*/,"")).filter(Boolean);
-  return {title:title||"Diapositiva "+(index+1),body};
- });
-}
-
-async function exportPowerPoint(id){
- const item=getMaterial(id);if(!item)return;
- if(typeof pptxgen!=="function"){alert("La libreria PowerPoint non è disponibile. Controlla la connessione.");return}
- const slides=parseSlides(item.content);
- if(!slides.length){alert("Non ho trovato diapositive da esportare.");return}
- try{
-  const pptx=new pptxgen();
-  pptx.layout="LAYOUT_WIDE";
-  pptx.author="LEARNIX";
-  pptx.subject=item.title;
-  pptx.title=item.title;
-  slides.forEach((s,i)=>{
-   const slide=pptx.addSlide();
-   slide.background={color:"F3F7FF"};
-   slide.addText(s.title,{x:0.65,y:0.55,w:12,h:0.8,fontFace:"Arial",fontSize:27,bold:true,color:"1769E0"});
-   const body=s.body.map(x=>"• "+x).join("\n");
-   slide.addText(body,{x:0.85,y:1.65,w:11.5,h:5.1,fontFace:"Arial",fontSize:19,color:"233B5D",breakLine:false,fit:"shrink"});
-   slide.addText("LEARNIX · "+(i+1),{x:10.8,y:7.05,w:1.8,h:0.25,fontFace:"Arial",fontSize:9,color:"718096",align:"right"});
-  });
-  await pptx.writeFile({fileName:safeFileName(item.title)+".pptx"});
- }catch(e){console.error(e);alert("Errore durante la creazione del PowerPoint.")}
-}
-
-function deleteMaterial(id){
- if(!confirm("Vuoi eliminare questo materiale?"))return;
- materials=materials.filter(x=>x.id!==id);
- saveMaterials();
-}
-
-function formatMaterialHTML(content){
- return String(content||"").split("\n").map(line=>{
+function formatTextHTML(text){
+ return (text||"").split(/\r?\n/).map(line=>{
   const s=line.trim();
-  if(!s)return "<br>";
-  if(/^#{1,3}\s/.test(s))return `<h2>${escapeHTML(s.replace(/^#+\s*/,""))}</h2>`;
-  if(/^\*\*.+\*\*$/.test(s))return `<h3>${escapeHTML(s.replace(/\*\*/g,""))}</h3>`;
-  const bullet=s.match(/^[-•]\s+(.+)/);
+  if(!s)return "";
+  const h=s.match(/^(#{1,3})\s+(.+)/);
+  if(h)return `<h${h[1].length}>${escapeHTML(h[2].replace(/\*\*/g,""))}</h${h[1].length}>`;
+  const bullet=s.match(/^(?:[-*•]|\d+[.)])\s+(.+)/);
   if(bullet)return `<p>• ${escapeHTML(bullet[1].replace(/\*\*/g,""))}</p>`;
   return `<p>${escapeHTML(s.replace(/\*\*/g,""))}</p>`;
  }).join("");
@@ -728,7 +807,6 @@ function formatMaterialHTML(content){
 function escapeHTML(s){
  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
@@ -736,12 +814,15 @@ function downloadBlob(blob,name){
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-/* QUIZ STUDENTE: domande gestite una alla volta dalla pagina */
+
+/* QUIZ STUDENTE: generazione conversazionale tramite LUMI, come nella versione precedente */
 function startQuizFromExplanation(topic){
  const subject=(topic||lastStudentTopic||"l'argomento appena studiato").trim();
  activity.studentQuizzes++;
  updateActivityDisplay();
- beginInteractiveQuiz(subject,"livello adeguato allo studente");
+ showPanel("student-lumi");
+ $("student-input").value="Preparami un quiz interattivo sull'argomento: "+subject+". Fammi una domanda alla volta, aspetta la mia risposta prima di passare alla successiva, correggimi spiegando brevemente il motivo e alla fine mostrami il punteggio e gli argomenti da ripassare. Adatta le domande al mio livello scolastico.";
+ sendMessage("student");
 }
 
 async function createStudentQuiz(){
@@ -751,7 +832,8 @@ async function createStudentQuiz(){
  activity.studentQuizzes++;
  updateActivityDisplay();
  showPanel("student-lumi");
- beginInteractiveQuiz(topic,level||"da concordare");
+ $("student-input").value="Preparami un quiz interattivo di studio su: "+topic+". Livello scolastico: "+(level||"scegli un livello adeguato")+". Crea 10 domande varie e proponile UNA ALLA VOLTA. Non anticipare le risposte corrette. Dopo ogni mia risposta, dimmi se è corretta e spiegami brevemente il perché, poi proponi la domanda successiva. Alla fine dammi il punteggio e un elenco degli argomenti da ripassare.";
+ sendMessage("student");
 }
 
 async function requestQuizAI(prompt){
