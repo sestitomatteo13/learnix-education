@@ -175,6 +175,14 @@ button{cursor:pointer;border:0}
   <div class="brand" style="justify-content:center;font-size:31px;margin-bottom:14px">LEARNIX</div>
   <p style="color:#718096;line-height:1.7;margin:0 auto 12px;max-width:620px">Per assistenza, segnalazioni, problemi tecnici o richieste di informazioni, scrivi al nostro indirizzo email.</p>
   <a class="docs-link" href="mailto:info.learnix2026@gmail.com" style="font-size:16px">info.learnix2026@gmail.com</a>
+
+  <!-- CANDIDATURE OPERATORI -->
+  <div style="max-width:620px;margin:30px auto 0;padding:25px;background:#f3f7ff;border:1px solid var(--border);border-radius:16px">
+   <h2 style="color:var(--dark);margin-bottom:10px">Vuoi entrare nel team LEARNIX?</h2>
+   <p style="color:#718096;line-height:1.7;margin-bottom:18px">Ti piacerebbe collaborare con noi? Invia la tua candidatura e raccontaci perché vorresti diventare operatore LEARNIX.</p>
+   <a class="primary" style="display:inline-block;text-decoration:none" href="mailto:team.learnix2026@gmail.com?subject=Candidatura%20Operatore%20LEARNIX">DIVENTA OPERATORE</a>
+  </div>
+
   <p style="color:#9aa8bb;font-size:12px;margin-top:22px">© 2026 LEARNIX · Impara senza limiti.</p>
  </footer>
 </section>
@@ -271,8 +279,7 @@ button{cursor:pointer;border:0}
      <div class="card"><h3>Quiz richiesti</h3><p id="student-quiz-count">0</p></div>
     </div>
    </section>
-
-   <section id="teacher-home" class="panel hidden">
+      <section id="teacher-home" class="panel hidden">
     <h1 class="welcome">Area Professore</h1><p class="page-description">Prepara materiali didattici con LUMI.</p>
     <div class="grid">
      <div class="card"><div class="card-icon">🔵</div><h3>LUMI Professore</h3><p>Prepara lezioni e attività.</p><button class="primary" onclick="showPanel('teacher-lumi')">Apri LUMI</button></div>
@@ -318,6 +325,14 @@ button{cursor:pointer;border:0}
       <p>Consulta informative, condizioni d'uso e documenti relativi alla piattaforma.</p>
       <a class="secondary" style="display:inline-block;text-decoration:none" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Apri la documentazione</a>
      </div>
+
+     <!-- NUOVA CARD: CANDIDATURA OPERATORE -->
+     <div class="card">
+      <div class="card-icon">👥</div>
+      <h3>Lavora con LEARNIX</h3>
+      <p>Vuoi entrare nel nostro team? Inviaci la tua candidatura. Raccontaci chi sei e perché vorresti collaborare con LEARNIX.</p>
+      <a class="primary" style="display:inline-block;text-decoration:none" href="mailto:team.learnix2026@gmail.com?subject=Candidatura%20Operatore%20LEARNIX">Invia la candidatura</a>
+     </div>
     </div>
    </section>
 
@@ -332,11 +347,11 @@ button{cursor:pointer;border:0}
     </div>
    </section>
 
-   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti. · <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale</a> · <a class="docs-link" href="mailto:info.learnix2026@gmail.com">Contatta LEARNIX</a></p>
+   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti. · <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale</a> · <a class="docs-link" href="mailto:info.learnix2026@gmail.com">Contatta LEARNIX</a> · <a class="docs-link" href="mailto:team.learnix2026@gmail.com?subject=Candidatura%20Operatore%20LEARNIX">Diventa operatore</a></p>
   </main>
  </div>
 </section>
-<script>
+ <script>
 /* CONFIGURAZIONE ESISTENTE */
 const SUPABASE_URL="https://husvnazzhyrzjfmrfely.supabase.co";
 const SUPABASE_KEY="sb_publishable_7r0o_TO6wmX-O8ojfUcBsg_NIU5Fc-s";
@@ -565,6 +580,7 @@ async function sendMessage(role){
   sendButton.disabled=false;
  }
 }
+
 function startQuizFromExplanation(topic){
  showPanel("student-lumi");
  beginInteractiveQuiz(topic,"Livello adeguato allo studente");
@@ -700,6 +716,7 @@ function renderQuizResult(card){
  card.append(title,score,detail,again);
  activeQuiz=null;
 }
+
 /* STRUMENTI PROFESSORE */
 function startTeacherTask(type){
  const prompts={
@@ -717,7 +734,6 @@ function startTeacherTask(type){
  showPanel("teacher-lumi");
  $("teacher-input").value=prompts[type]||"Vorrei preparare un materiale didattico. Fammi prima le domande necessarie.";
  $("teacher-input").focus();
- // Avvia automaticamente la prima domanda dello strumento selezionato.
  setTimeout(()=>sendMessage("teacher"),120);
 }
 
@@ -826,4 +842,3 @@ initializeApp();
 </script>
 </body>
 </html>
-  
