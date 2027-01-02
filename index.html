@@ -176,12 +176,6 @@ button{cursor:pointer;border:0}
   <p style="color:#718096;line-height:1.7;margin:0 auto 12px;max-width:620px">Per assistenza, segnalazioni, problemi tecnici o richieste di informazioni, scrivi al nostro indirizzo email.</p>
   <a class="docs-link" href="mailto:info.learnix2026@gmail.com" style="font-size:16px">info.learnix2026@gmail.com</a>
 
-  <!-- CANDIDATURE OPERATORI -->
-  <div style="max-width:620px;margin:30px auto 0;padding:25px;background:#f3f7ff;border:1px solid var(--border);border-radius:16px">
-   <h2 style="color:var(--dark);margin-bottom:10px">Vuoi entrare nel team LEARNIX?</h2>
-   <p style="color:#718096;line-height:1.7;margin-bottom:18px">Ti piacerebbe collaborare con noi? Invia la tua candidatura e raccontaci perché vorresti diventare operatore LEARNIX.</p>
-   <a class="primary" style="display:inline-block;text-decoration:none" href="mailto:team.learnix2026@gmail.com?subject=Candidatura%20Operatore%20LEARNIX">DIVENTA OPERATORE</a>
-  </div>
 
   <p style="color:#9aa8bb;font-size:12px;margin-top:22px">© 2026 LEARNIX · Impara senza limiti.</p>
  </footer>
@@ -212,7 +206,10 @@ button{cursor:pointer;border:0}
   </div>
   <p class="status-message" id="auth-status"></p>
   <p style="text-align:center;margin-top:18px"><button class="text-button" onclick="showLanding()">← Torna alla pagina iniziale</button></p>
-  <section id="app" class="hidden">
+ </div>
+</section>
+
+<section id="app" class="hidden">
  <header class="topbar">
   <div class="brand">LEARNIX</div>
   <div class="topbar-right">
@@ -278,10 +275,11 @@ button{cursor:pointer;border:0}
    </section>
       <section id="teacher-home" class="panel hidden">
     <h1 class="welcome">Area Professore</h1><p class="page-description">Prepara materiali didattici con LUMI.</p>
+       
     <div class="grid">
      <div class="card"><div class="card-icon">🔵</div><h3>LUMI Professore</h3><p>Prepara lezioni e attività.</p><button class="primary" onclick="showPanel('teacher-lumi')">Apri LUMI</button></div>
      <div class="card"><div class="card-icon">📝</div><h3>Verifiche</h3><p>Prepara verifiche e soluzioni.</p><button class="secondary" onclick="startTeacherTask('verification')">Crea verifica</button></div>
-    </div>
+         </div>
     <div class="grid two" style="margin-top:17px">
      <div class="card"><h3>❓ Quiz</h3><p>Prepara quiz didattici con domande e risposte.</p><button class="secondary" onclick="startTeacherTask('quiz')">Crea quiz</button></div>
      <div class="card"><h3>📄 Documenti</h3><p>Schede ed esercizi.</p><button class="secondary" onclick="startTeacherTask('document')">Crea documento</button></div>
@@ -323,13 +321,6 @@ button{cursor:pointer;border:0}
       <a class="secondary" style="display:inline-block;text-decoration:none" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Apri la documentazione</a>
      </div>
 
-     <!-- NUOVA CARD: CANDIDATURA OPERATORE -->
-     <div class="card">
-      <div class="card-icon">👥</div>
-      <h3>Lavora con LEARNIX</h3>
-      <p>Vuoi entrare nel nostro team? Inviaci la tua candidatura. Raccontaci chi sei e perché vorresti collaborare con LEARNIX.</p>
-      <a class="primary" style="display:inline-block;text-decoration:none" href="mailto:team.learnix2026@gmail.com?subject=Candidatura%20Operatore%20LEARNIX">Invia la candidatura</a>
-     </div>
     </div>
    </section>
 
@@ -344,7 +335,7 @@ button{cursor:pointer;border:0}
     </div>
    </section>
 
-   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti. · <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale</a> · <a class="docs-link" href="mailto:info.learnix2026@gmail.com">Contatta LEARNIX</a> · <a class="docs-link" href="mailto:team.learnix2026@gmail.com?subject=Candidatura%20Operatore%20LEARNIX">Diventa operatore</a></p>
+   <p class="footer-note">© LEARNIX 2026 · Impara senza limiti. · <a class="docs-link" href="https://docs.google.com/document/d/1wqWEpptXA51FaAqQoRUwZSWzBszZu1VcIsc-ghxLWwk/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Documentazione ufficiale</a> · <a class="docs-link" href="mailto:info.learnix2026@gmail.com">Contatta LEARNIX</a></p>
   </main>
  </div>
 </section>
@@ -555,7 +546,7 @@ async function sendMessage(role){
  const loading=addChatMessage(role,"LUMI sta preparando una risposta...","lumi");
  try{
   const response=await fetch(LUMI_WORKER_URL,{
-      method:"POST",
+   method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({messages:chatHistory[role]})
   });
@@ -568,7 +559,7 @@ async function sendMessage(role){
    addQuizButton(text);
   }
   if(role==="teacher"){
-   maybeSaveTeacherMaterial(data.response);
+      maybeSaveTeacherMaterial(data.response);
   }
  }catch(error){
   console.error(error);
@@ -673,7 +664,7 @@ async function beginInteractiveQuiz(topic,level){
 }
 
 function renderQuizQuestion(card){
- const q=activeQuiz.questions[activeQuiz.index];
+  const q=activeQuiz.questions[activeQuiz.index];
  card.innerHTML="";
  const progress=document.createElement("div");progress.className="quiz-progress";progress.textContent=`DOMANDA ${activeQuiz.index+1} DI ${activeQuiz.questions.length}`;
  const title=document.createElement("h3");title.className="quiz-question";title.textContent=q.question;
@@ -838,6 +829,3 @@ renderMaterials();
 initializeApp();
 </script>
 </body>
-</html>
- </div>
-</section
